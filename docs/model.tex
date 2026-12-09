@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,geometry}
+\geometry{margin=28mm}
+\title{JANO\\Autonomous Optimal Spacecraft Navigation\\Initial Mathematical Formulation}
+\author{Miguel Araújo Julio}
+\date{\today}
+\begin{document}
+\maketitle
+\section{Gravity}
+In an inertial Cartesian frame, let $\mu_i=GM_i$ and let $r_i(t)$ denote prescribed ephemerides. The point-mass potential is
+\[
+\Phi(r,t)=-\sum_i\frac{\mu_i}{|r-r_i(t)|},\qquad g=-\nabla_r\Phi.
+\]
+Local body-fixed spherical harmonic corrections may be added after rotating coordinates into each body's frame. A single exterior multipole expansion is not generally valid inside the sphere enclosing all sources. Avoid double counting planetary-system masses.
+\section{Controlled dynamics}
+For state $x=(r,v,m)$, thrust $u$, constant specific impulse $I_{sp}$ and standard gravity $g_0$, write $c_e=I_{sp}g_0$:
+\[
+\dot r=v,\quad \dot v=g(r,t)+u/m,\quad
+\dot m=-|u|/c_e.
+\]
+The uncontrolled translational Lagrangian per unit mass is $L=|v|^2/2-\Phi$. Impose $|u|\le F_{\max}$, $m\ge m_{\rm dry}$ and collision avoidance.
+\section{Optimal transfer}
+For fixed terminal time $T$, minimize
+\[
+J=\int_0^T |u|/c_e\,dt=m(0)-m(T)
+\]
+subject to $(r(T),v(T))\in\mathcal O_{\rm target}$. The target set must be specified in a consistent reference frame and epoch. In a perturbed field, osculating elements are not invariant.
+\section{Dynamic programming}
+The extended-valued terminal cost is zero on the target set and infinity elsewhere. In the feasible interior, the formal HJB equation is
+\[
+0=V_t+v\cdot V_r+g\cdot V_v+
+\min_{|u|\le F_{\max}}\left[
+u\cdot V_v/m+(1-V_m)|u|/c_e\right].
+\]
+With $p=V_v/m$ and $b=(1-V_m)/c_e$, the minimized Hamiltonian contribution is $F_{\max}\min(0,b-|p|)$.
+For $p\ne0$, thrust is zero if $|p|<b$ and $-F_{\max}p/|p|$ if $|p|>b$. Equality and $p=0$ require separate treatment. At dry mass only zero thrust is admissible. State constraints and nonsmooth value functions require appropriate viscosity-solution boundary treatment.
+\section{Validation and limitations}
+Start with two-body propagation, energy and angular momentum checks, then constrained direct optimization and reduced-dimensional monotone HJB schemes. Compare fuel, terminal error, constraint violations, runtime and robustness. Neural residual minimization alone does not guarantee viscosity-solution convergence.
+The initial model excludes attitude, sensor errors, drag, radiation pressure and relativistic corrections. Use SI units throughout. JPL Horizons and SPICE are planned data sources; no ephemerides have yet been imported.
+\end{document}
