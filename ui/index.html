@@ -13,7 +13,7 @@
 </head>
 <body>
 <div class="app" data-app data-cloak>
-  <header class="app-bar">
+  <header class="app-bar" data-bind-aria-busy="{{running}}">
     <div style="display: flex; align-items: center; gap: 9px; min-height: 42px">
       <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="var(--ibad)"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="var(--especiaria)" stroke-width="2"/></svg>
       <span style="font-size: 15px; font-weight: 600; letter-spacing: 0.08em">JANO</span>
@@ -28,7 +28,7 @@
       <select id="sel-meth" class="inp" style="width: auto" data-bind-value="{{methVal}}" data-on-input="setMeth"><option value="lam">Lambert, 2 impulsos</option><option value="pmp">Pontryagin, empuxo contínuo</option><option disabled>Otimização direta (JANO 0.3)</option><option disabled>HJB, LQR e MPC (JANO 0.5)</option></select>
       <button type="button" class="btn go" data-on-click="solve" data-bind-disabled="{{solveOff}}">{{solveLabel}}</button>
       <j-if data-test="running"><button type="button" class="btn" data-on-click="cancel">Cancelar</button></j-if>
-      <span style="display: flex; align-items: center; gap: 7px; margin-left: 6px"><span data-bind-style="width: 8px; height: 8px; border-radius: 50%; background: {{statusColor}}"></span>{{status}}</span>
+      <span style="display: flex; align-items: center; gap: 7px; margin-left: 6px"><span class="dot" data-bind-data-run="{{running}}" data-bind-style="background: {{statusColor}}"></span>{{status}}</span>
       <button type="button" id="tema" class="btn">Modo claro</button>
     </div>
   </header>
@@ -228,7 +228,7 @@
 
   <aside class="dock r" aria-label="Propriedades, instante e resumo">
     <h2 class="dh">Propriedades: {{selTitle}}</h2>
-    <div class="db">
+    <div class="db props">
       <j-if data-test="pMis">
       <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
         <div class="fld"><label for="sel-o" class="sec">Origem</label><select id="sel-o" class="inp" data-bind-value="{{o}}" data-on-input="setO"><option value="0">Mercúrio</option><option value="1">Vênus</option><option value="2">Terra</option><option value="3">Marte</option><option value="4">Júpiter</option><option value="5">Saturno</option><option value="6">Urano</option><option value="7">Netuno</option></select></div>

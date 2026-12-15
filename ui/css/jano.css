@@ -22,7 +22,7 @@
   --vista-v: rgba(10,7,6,.72); /* the same, as a veil under the buttons of the view */
   color-scheme: dark;
 }
-/* Light theme (js/tema.js sets the attribute). The 3D viewport keeps the dark tokens: see ".vp" above. */
+/* Light theme (js/tema.js sets the attribute). */
 [data-tema="claro"] {
   --noite: #E8E5DF; --painel: #FFFFFF; --barra: #F4F2EE; --linha: #D6D1C7;
   --areia: #1C1917; --areia-2: #665E53;
@@ -146,4 +146,16 @@ input[type=range]{accent-color:var(--especiaria);width:100%;min-height:24px;marg
 .gr:last-child{border-bottom:0}
 .gr .r{text-align:right}
 .gh{background:var(--barra);font-size:12.5px;font-weight:600;color:var(--areia)}
+/* Motion. It answers an action or shows that work is going on; nothing moves by itself otherwise. */
+@keyframes entra{from{opacity:0;transform:translateY(4px)}}
+@keyframes pulso{50%{opacity:.35;transform:scale(.7)}}
+@keyframes corre{from{background-position:0 0}to{background-position:240px 0}}
+.pane,.props>j-if>*,.con>j-for>div{animation:entra .18s ease-out both}
+.btn,.sq,.it,.ev,.tbn,.tab,.inp,.chk input{transition:background-color .14s,border-color .14s,color .14s,box-shadow .14s}
+.btn:active:not(:disabled),.sq:active:not(:disabled){transform:translateY(1px)}
+.dot{flex:none;width:8px;height:8px;border-radius:50%}
+.dot[data-run="true"]{animation:pulso 1s ease-in-out infinite}
+.app-bar{position:relative}
+.app-bar[aria-busy="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:repeating-linear-gradient(90deg,var(--especiaria) 0 80px,transparent 80px 240px);animation:corre 1.1s linear infinite}
+.troca,.troca *{transition:background-color .28s ease,color .28s ease,border-color .28s ease,fill .28s ease,stroke .28s ease !important}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

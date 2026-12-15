@@ -207,6 +207,16 @@ Escuro (padrão) e claro, trocados pelo botão "Modo claro" da barra superior da
 
 Estado nunca depende só da cor: há sempre um texto ou uma forma junto (quadrado cheio ou vazado, rótulo da fase).
 
+### Movimento
+
+O movimento responde a uma ação ou mostra trabalho em curso; fora disso nada se mexe sozinho. Tudo é desligado por `prefers-reduced-motion`.
+
+- Câmera: predefinições, troca de centro, clique no nome de um corpo, botões de zoom e "Ajustar" levam a vista até a nova pose em 0,3 a 0,5 s, pelo caminho mais curto em azimute e em escala logarítmica no zoom. Arrastar, a roda do mouse e as setas continuam imediatos. Ao abrir a página, a vista desce uma vez de mais longe.
+- Solução nova: quando o solver converge, o arco é desenhado da partida à chegada em 1,4 s, com os arcos de empuxo e os vetores, e o Δv total e o propelente contam até o valor final. Acontece uma vez por cálculo.
+- Cálculo em curso: uma faixa corre sob a barra superior e o ponto de estado pulsa, além dos tiros na vista.
+- Reprodução com o motor ligado: a exaustão oscila atrás da nave.
+- Interface: abas e painéis de propriedades entram com 0,18 s de transparência; botões e itens trocam de cor em 0,14 s; a troca de tema cruza as cores em 0,28 s.
+
 ### Tipografia
 
 IBM Plex Sans em toda a interface, com algarismos tabulares; IBM Plex Mono só na janela de mensagens. Títulos de painel em 12,5 a 13 px, peso 600; texto em 13 px.
@@ -368,10 +378,10 @@ Com a partida pelo vetor primer de Lambert e a extrapolação na homotopia (medi
 | Terra-Vênus, 193 d, mesma partida | sem solução | | 27 s | o método acha com 0,59 N, não com 0,5 N |
 | Terra-Marte, 250 d, partida em 23 nov 2028 | sem solução | | 24 s | acha com 0,55 N, não com 0,5 N |
 | Terra-Mercúrio, 88 d e 300 d, partida em 15 abr 2027 | sem solução | | 19 a 35 s | acha com 2,95 N e 0,96 N |
-| Terra-Júpiter, 1.200 d e 1.500 d, partida em 5 dez 2027 | sem solução | | mais de 200 s | nenhuma partida convergiu |
+| Terra-Júpiter, 1.200 d e 1.500 d, partida em 5 dez 2027; 1.317 d, partida em 21 out 2027 | sem solução | | mais de 200 s | nenhuma partida convergiu: os tiros saem do domínio |
 | Terra-Saturno, 2.451 d, partida em 6 jul 2027 | sem solução | | mais de 240 s | nenhuma partida convergiu |
 
-O que mudou: Júpiter entrou, na janela de Lambert, e as partidas a frio ficaram de duas a dez vezes mais rápidas. O que não mudou: fora da janela, e de Saturno em diante, o tiro simples a partir de um único palpite não fecha. O próximo passo natural é o tiro múltiplo ou a colocação direta do JANO 0.3, que não dependem de um palpite bom para os coestados, e mais de uma volta em torno do Sol para Mercúrio.
+O que mudou: Júpiter entrou, mas só na janela de Lambert que a página propõe (45 dias antes dela, ou com 10 % a menos ou a mais de duração, já não fecha), e as partidas a frio ficaram de duas a dez vezes mais rápidas. O que não mudou: fora da janela, e de Saturno em diante, o tiro simples a partir de um único palpite não fecha. O próximo passo natural é o tiro múltiplo ou a colocação direta do JANO 0.3, que não dependem de um palpite bom para os coestados, e mais de uma volta em torno do Sol para Mercúrio.
 
 Os tempos são de um notebook comum, em Python, com a máquina livre; com ela ocupada, o caso de Júpiter levou 95 s pela página. Todas as soluções das tabelas fecham no propagador independente com erro abaixo de 150 m. O que as tabelas mostram: na janela certa e com duração suficiente, o solver responde em segundos entre vizinhos e em dezenas de segundos até Júpiter; fora disso, falha e diz que falhou. Pontryagin dá condições necessárias: a solução é um extremo local, e nada aqui prova que é o ótimo global.
 

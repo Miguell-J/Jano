@@ -15,6 +15,8 @@
     function label() { button.textContent = root.getAttribute('data-tema') === 'claro' ? 'Modo escuro' : 'Modo claro'; }
     button.addEventListener('click', function () {
       var next = root.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
+      root.classList.add('troca');  // colours cross over instead of snapping; see css/jano.css
+      setTimeout(function () { root.classList.remove('troca'); }, 320);
       apply(next);
       try { localStorage.setItem(KEY, next); } catch (e) { /* private mode: the choice lasts until the page closes */ }
       label();

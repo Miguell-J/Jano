@@ -10,6 +10,8 @@ const AU = 149597870.7, MUS = 132712440041.279419, RSUN = 695700; // km, km^3/s^
 const IDS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 const RATES = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]; // days of flight per second
 const ROOM = 2.3;  // the engine should deliver this many times what Edelbaum's estimate asks
+const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const still = () => !!root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREFS = ['m0', 'dry', 'isp', 'F', 'h1', 'h2', 'pm0', 'pdry', 'pisp', 'pF', 'src', 'loop', 'moons', 'labels', 'soi', 'vec', 'grid'];
 // Colours of the bodies in the 3D view, linear 0 to 1: Mercury to Neptune, then the moons and the Sun.
 const TINT = [[0.60, 0.56, 0.51], [0.85, 0.78, 0.63], [0.29, 0.64, 0.87], [0.78, 0.38, 0.23], [0.79, 0.65, 0.49], [0.85, 0.75, 0.54], [0.61, 0.77, 0.79], [0.37, 0.52, 0.78]];
@@ -78,7 +80,7 @@ class Transferencia extends JanoCore {
     const c = this.cfg(), w = this.bestWindow(o, d, this.jdOf('2026-12-15'), cap, c.h1, c.h2);
     const keep = c.meth === 'pmp' && (this.api || this.results(o, d).length);
     if (keep && this.api && !this.results(o, d).length) w.tof = this.roomy(o, d, w.jd, w.tof, c);
-    this.setState({ o: o, d: d, cap: cap, jd: w.jd, tof: w.tof, job: c.job && c.job.state === 'running' ? c.job : null, meth: keep ? 'pmp' : 'lam', pi: -1, z: null, cam: /^\d$/.test(c.cam) ? 'sun' : c.cam, play: false });
+    this.glide({ o: o, d: d, cap: cap, jd: w.jd, tof: w.tof, job: c.job && c.job.state === 'running' ? c.job : null, meth: keep ? 'pmp' : 'lam', pi: -1, z: null, cam: /^\d$/.test(c.cam) ? 'sun' : c.cam, play: false });
   }
   // The problem a result solved, in the names of the form fields.
   asDraft(R) {
@@ -152,9 +154,40 @@ class Transferencia extends JanoCore {
     const i = +c.cam, ms = this.moonsOf(i), R = this.bodies()[i].R;
     return { auto: ms.length ? 1.25 * Math.max.apply(null, ms.map((m) => m.a * (1 + m.e))) : 1.2 * this.soi(i, V.jd), min: 3 * R, max: 62 * AU };
   }
-  zoom(factor) {
-    const c = this.cfg(), fr = this.frame(c, this.flight(c));
-    this.setState({ z: clamp((c.z || fr.auto) * factor, fr.min, fr.max) });
+  zoom(factor, smooth) {
+    const c = this.cfg(), fr = this.frame(c, this.flight(c)), patch = { z: clamp((c.z || fr.auto) * factor, fr.min, fr.max) };
+    if (smooth) this.glide(patch, 260); else this.setState(patch);
+  }
+  // Moves the view to the pose that `patch` asks for instead of jumping there: presets, a new center, the zoom buttons.
+  glide(patch, ms) {
+    const raf = root.requestAnimationFrame;
+    if (!raf || !this._pose || still()) { this.setState(patch); return; }
+    const g = this._glide = { from: this._pose, k: 0, t0: null, ms: ms || 420 };
+    this.setState(patch);
+    const step = (ts) => {
+      if (this._glide !== g) return;
+      if (g.t0 == null) g.t0 = ts;
+      g.k = Math.min(1, (ts - g.t0) / g.ms);
+      if (g.k >= 1) this._glide = null;
+      this.setState({});
+      if (this._glide === g) raf(step);
+    };
+    raf(step);
+  }
+  // A new solution is drawn in from departure to arrival, once, while its totals count up.
+  reveal(ms) {
+    const raf = root.requestAnimationFrame;
+    if (!raf || still()) return;
+    const r = this._reveal = { k: 0, t0: null, ms: ms || 1400 };
+    const step = (ts) => {
+      if (this._reveal !== r) return;
+      if (r.t0 == null) r.t0 = ts;
+      r.k = Math.min(1, (ts - r.t0) / r.ms);
+      if (r.k >= 1) this._reveal = null;
+      this.setState({});
+      if (this._reveal === r) raf(step);
+    };
+    raf(step);
   }
   // Playback: the cursor advances `rate` days of flight per second of wall clock.
   run() {
@@ -196,6 +229,7 @@ class Transferencia extends JanoCore {
       this.live = (this.live || []).concat([j.result]);
       const now = this.cfg(), i = this.results(now.o, now.d).indexOf(j.result), job = { state: 'done', elapsed: j.elapsed_s, warm: j.result.metrics.warm_start, eps: j.result.metrics.homotopy_eps };
       this.setState(i >= 0 ? { job: job, meth: 'pmp', pi: i, play: false } : { job: job });
+      if (i >= 0) this.reveal();
     }).catch(fail);
     root.fetch('api/solve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'pedido recusado'); poll(j.job); })).catch(fail);
@@ -255,9 +289,18 @@ class Transferencia extends JanoCore {
     const s = hermite(A, Bq, f).concat([3, 4, 5].map((j) => mix(A.s[j], Bq.s[j])));
     const uNow = pmp ? mix(A.u, Bq.u) : 0, burning = uNow > 0.02;
     // camera: it looks at the chosen body; `half` km lie between the center and the top edge of the view
-    const fr = this.frame(c, V), half = clamp(c.z || fr.auto, fr.min, fr.max), range = half / Scene.TAN, planetCam = /^\d$/.test(c.cam);
-    const ctr = c.cam === 'sun' ? [0, 0, 0] : c.cam === 'craft' ? s : this.pos(+c.cam, jdc);
-    const size = this.scene && c.tab === 'vista' ? this.scene.size() : this._size || [880, 560], cam = Scene.camera(c.az, c.el, size[0], size[1]);
+    const fr = this.frame(c, V), planetCam = /^\d$/.test(c.cam);
+    let half = clamp(c.z || fr.auto, fr.min, fr.max), ctr = c.cam === 'sun' ? [0, 0, 0] : c.cam === 'craft' ? s : this.pos(+c.cam, jdc), az = c.az, el = c.el;
+    // A glide in course: the view is somewhere between the pose it left and the one the state asks for.
+    const gl = this._glide;
+    if (gl) {
+      const e = ease(gl.k), a = gl.from, turn = ((az - a.az) % 360 + 540) % 360 - 180;
+      az = a.az + turn * e; el = a.el + (el - a.el) * e; half = Math.exp(Math.log(a.half) + (Math.log(half) - Math.log(a.half)) * e);
+      ctr = [0, 1, 2].map((i) => a.ctr[i] + (ctr[i] - a.ctr[i]) * e);
+    }
+    this._pose = { az: az, el: el, half: half, ctr: ctr };
+    const range = half / Scene.TAN;
+    const size = this.scene && c.tab === 'vista' ? this.scene.size() : this._size || [880, 560], cam = Scene.camera(az, el, size[0], size[1]);
     this._size = size;
     // km to view units: relative to the center of the view, in units of the camera's distance to it
     const U = (p) => [(p[0] - ctr[0]) / range, (p[1] - ctr[1]) / range, (p[2] - ctr[2]) / range];
@@ -297,7 +340,7 @@ class Transferencia extends JanoCore {
       if (!q) continue;
       const r = Math.max(3, pxAt(B[i].R, q));
       if (c.labels && seen(q, 0) && (main || c.cam === String(i) || el.a / range * cam.scale > 46 || half < 0.5 * AU) && (free(q, Math.max(10, r + 6), -Math.max(22, r * 0.7 + 16), B[i].nome) || main))
-        picks.push(Object.assign(tag(q, Math.max(10, r + 6), -Math.max(22, r * 0.7 + 16), B[i].nome, 'var(--areia-2)'), { em: em(i), go: () => this.setState({ cam: String(i), z: null }) }));
+        picks.push(Object.assign(tag(q, Math.max(10, r + 6), -Math.max(22, r * 0.7 + 16), B[i].nome, 'var(--areia-2)'), { em: em(i), go: () => this.glide({ cam: String(i), z: null }) }));
       const ms = c.moons ? this.moonsOf(i) : [], reach = ms.length ? pxAt(Math.max.apply(null, ms.map((m) => m.a * (1 + m.e))), q) : 0;
       if (reach >= 4 && seen(q, reach)) ms.forEach((m) => {
         if (pxAt(m.a, q) < 3) return;
@@ -315,7 +358,7 @@ class Transferencia extends JanoCore {
     }
     bodies.push({ p: U([0, 0, 0]), r: RSUN / range, min: 5, color: light ? [0.96, 0.62, 0.12] : TINT_SUN, sun: true });
     const qSun = at3([0, 0, 0]);
-    if (c.labels && c.cam !== 'sun' && seen(qSun, 0)) picks.push(Object.assign(tag(qSun, 12, -22, 'Sol', 'var(--especiaria-2)'), { em: 'no Sol', go: () => this.setState({ cam: 'sun', z: null }) }));
+    if (c.labels && c.cam !== 'sun' && seen(qSun, 0)) picks.push(Object.assign(tag(qSun, 12, -22, 'Sol', 'var(--especiaria-2)'), { em: 'no Sol', go: () => this.glide({ cam: 'sun', z: null }) }));
     // grid: rings on the plane of the ecliptic around the center of the view, at round distances
     const grid = [];
     let gridStep = 0, gridText = '';
@@ -337,13 +380,16 @@ class Transferencia extends JanoCore {
     }
     // the arc: flown, to fly, thrust arcs with the direction of thrust along them
     const g3 = (tt) => { const b = at(tt); return hermite(b.A, b.B, b.f); }, here3 = U(s), here = cam.project(here3);
-    const past = curve3(g3, 0, t, T / 64), future = curve3(g3, t, T, T / 64), burn = TL.runs.map((run) => curve3(g3, run[0], run[1], T / 64));
+    // While a new solution is revealed, the arc exists only up to tEnd.
+    const shown = this._reveal ? ease(this._reveal.k) : 1, tEnd = shown * T;
+    const past = curve3(g3, 0, Math.min(t, tEnd), T / 64), future = tEnd >= t ? curve3(g3, t, tEnd, T / 64) : null, burn = TL.runs.filter((run) => run[0] < tEnd).map((run) => curve3(g3, run[0], Math.min(run[1], tEnd), T / 64));
     const quills = [];
     if (pmp) {
-      const lit = rec.filter((q) => q.u > 0.02), every = Math.max(1, Math.ceil(lit.length / 70));
+      const lit = rec.filter((q) => q.u > 0.02 && q.t <= tEnd), every = Math.max(1, Math.ceil(lit.length / 70));
       lit.forEach((q, i) => { if (i % every) return; const a = U(q.s); quills.push(a.concat([a[0] + 0.05 * q.u * q.ud[0], a[1] + 0.05 * q.u * q.ud[1], a[2] + 0.05 * q.u * q.ud[2]])); });
     }
     const vv = Math.hypot(s[3], s[4], s[5]) || 1, ud = pmp ? A.ud : [0, 0, 0], busy = !!c.job && c.job.state === 'running', fade = busy ? 0.3 : 1;
+    const plume = 0.05 * (0.7 + 0.3 * Math.sin((root.performance ? root.performance.now() : 0) / 45));
     const ev = (p, txt, show) => {
       const q = at3(p), ok3 = seen(q, 10);
       if (ok3 && c.labels && !busy) tags.push(tag(q, 12, 4, txt, 'var(--especiaria-2)'));
@@ -364,16 +410,18 @@ class Transferencia extends JanoCore {
       { polys: moonRings, color: DUNA.concat(0.45), width: 1 },
       { polys: soiRings, color: SAND.concat(0.4), width: 1, dash: 0.006 },
       { polys: burn, color: SPICE.concat(0.5 * fade), width: 7 },
-      { polys: [future], color: DUNA.concat(0.95 * fade), width: 1.6, dash: 0.007 },
+      { polys: future ? [future] : [], color: DUNA.concat(0.95 * fade), width: 1.6, dash: 0.007 },
       { polys: [past], color: IBAD.concat(fade), width: 2.4 },
       { polys: c.vec ? quills : [], color: SPICE2.concat(0.9 * fade), width: 1.2 },
       { polys: busy ? (this._ghosts || []).map(flat) : [], color: SPICE2.concat(0.25), width: 1 },
       { polys: shotNow ? [flat(shotNow.xyz_km)] : [], color: SPICE2.concat(1), width: 1.8, dash: 0.012, march: true },
       { polys: shotNow && this._aim ? [flat([endPt, this._aim.p])] : [], color: light ? [0.70, 0.22, 0.16, 1] : [0.94, 0.5, 0.42, 1], width: 1.2, dash: 0.006 },
       { polys: c.vec ? [here3.concat([here3[0] + 0.07 * s[3] / vv, here3[1] + 0.07 * s[4] / vv, here3[2] + 0.07 * s[5] / vv])] : [], color: light ? [0.11, 0.10, 0.09, 1] : [1, 0.96, 0.88, 1], width: 1.4 },
-      { polys: c.vec && burning ? [here3.concat([here3[0] + 0.085 * ud[0], here3[1] + 0.085 * ud[1], here3[2] + 0.085 * ud[2]])] : [], color: SPICE.concat(1), width: 3 }
+      { polys: c.vec && burning ? [here3.concat([here3[0] + 0.085 * ud[0], here3[1] + 0.085 * ud[1], here3[2] + 0.085 * ud[2]])] : [], color: SPICE.concat(1), width: 3 },
+      // the exhaust, opposite to the thrust, flickering while the flight plays
+      { polys: burning && c.play && !still() ? [here3.concat([0, 1, 2].map((i) => here3[i] - plume * ud[i]))] : [], color: SPICE2.concat(0.55), width: 6 }
     ];
-    const frame = this._frame = { az: c.az, el: c.el, lines: lines, bodies: bodies, sun: U([0, 0, 0]), bg: light ? [0.988, 0.984, 0.973] : null };
+    const frame = this._frame = { az: az, el: el, lines: lines, bodies: bodies, sun: U([0, 0, 0]), bg: light ? [0.988, 0.984, 0.973] : null };
     if (this.scene && c.tab === 'vista') this.scene.draw(frame, 0);
     const qo = P[c.o].q, qd = P[c.d].q, halo = (i, q) => (Math.max(3.6, pxAt(B[i].R, q)) + 5).toFixed(1);
     // the triad in the corner: where x (vernal equinox), y and z (ecliptic north) point on the screen
@@ -463,7 +511,7 @@ class Transferencia extends JanoCore {
       return { nome: m.nome, a: n(m.a, 0), per: n(m.per, m.per < 10 ? 3 : 2), R: n(m.R, 1), gm: m.gm >= 1 ? n(m.gm, 1) : m.gm.toPrecision(3).replace('.', ','), d: dist(Math.hypot(s[0] - pp[0] - mp[0], s[1] - pp[1] - mp[1], s[2] - pp[2] - mp[2])) };
     });
     const camName = c.cam === 'sun' ? 'no Sol' : c.cam === 'craft' ? 'na nave' : em(+c.cam);
-    const setView = (name) => () => this.setState({ az: VIEWS[name][0], el: VIEWS[name][1] });
+    const setView = (name) => () => this.glide({ az: VIEWS[name][0], el: VIEWS[name][1] }, 520);
     const isView = (name) => String(Math.abs(c.el - VIEWS[name][1]) < 0.01 && Math.abs((((c.az - VIEWS[name][0]) % 360) + 540) % 360 - 180) < 0.01);
     seq.forEach((q, i) => { q.n = i + 1; });
     // the workbench: resource tree, output tabs, strips under the view, status and messages
@@ -522,8 +570,8 @@ class Transferencia extends JanoCore {
       lamStyle: modePmp ? IDLE : ACT, pmpStyle: modePmp ? ACT : has || canSolve ? IDLE : MET, lamPressed: String(!modePmp), pmpPressed: String(modePmp), pmpOff: String(!has && !canSolve),
       lamTag: modePmp ? 'referência' : 'ativo', lamTagStyle: modePmp ? '' : TAGON, pmpTag: modePmp ? 'ativo' : has ? V.res.length + (V.res.length > 1 ? ' soluções' : ' solução') : canSolve ? 'resolver' : 'sem resultado', pmpTagStyle: modePmp ? TAGON : '',
       k: Math.round(c.k), ctx: B[c.o].nome + ' para ' + B[c.d].nome + (pmp ? ', encontro heliocêntrico com empuxo contínuo' : ', órbita de partida a ' + n(c.h1, 0) + ' km' + (c.cap ? ' e de chegada a ' + n(c.h2, 0) + ' km' : ' e sobrevoo no destino')),
-      dvTot: n(V.dv, 2), dvNote: pmp ? 'equivalente ao propelente gasto, pela equação do foguete' : 'partida ' + n(M.L.dv1, 2) + ' e chegada ' + n(M.L.dv2, 2) + ' km/s',
-      fuelKg: n(V.fuel, 1), fuelColor: ok ? 'var(--areia)' : BAD, fuelDot: ok ? OK : BAD,
+      dvTot: n(V.dv * shown, 2), dvNote: pmp ? 'equivalente ao propelente gasto, pela equação do foguete' : 'partida ' + n(M.L.dv1, 2) + ' e chegada ' + n(M.L.dv2, 2) + ' km/s',
+      fuelKg: n(V.fuel * shown, 1), fuelColor: ok ? 'var(--areia)' : BAD, fuelDot: ok ? OK : BAD,
       fuelNote: ok ? 'margem de ' + n(margin, 1) + ' kg sobre a massa seca' : 'faltam ' + n(-margin, 1) + ' kg: massa final abaixo da seca',
       tofLabel: n(tof, 0), arrDate: this.dateOf(jd0 + tof),
       k4Label: pmp ? 'Tempo de empuxo' : 'Energia de partida C3', k4Val: pmp ? n(burnDays, 1) : n(M.L.vi1 * M.L.vi1, 2), k4Unit: pmp ? ' dias' : ' km²/s²',
@@ -535,8 +583,8 @@ class Transferencia extends JanoCore {
       dN: B[c.d].nome, dGM: n(B[c.d].gm, 3), dR: n(B[c.d].R, 1), dA: n(el0(c.d).a / AU, 4), dE: n(el0(c.d).e, 4), dP: per(c.d), dSoi: dist(this.soi(c.d, jd0)),
       hasMoons: focus >= 0, moonRows: moonRows, moonTitle: focus >= 0 ? 'Luas ' + de(focus) : '', moonPlanet: focus >= 0 ? em(focus) : '', moonCamOff: String(c.cam === String(focus)), seeMoons: () => this.setState({ cam: String(focus), z: null, tab: 'vista' }),
       // 3D view
-      cam: c.cam, setCam: (e) => this.setState({ cam: e.target.value, z: null }),
-      zoomIn: () => this.zoom(1 / 1.6), zoomOut: () => this.zoom(1.6), zoomFit: () => this.setState({ z: null }), fitOff: String(!c.z),
+      cam: c.cam, setCam: (e) => this.glide({ cam: e.target.value, z: null }),
+      zoomIn: () => this.zoom(1 / 1.6, true), zoomOut: () => this.zoom(1.6, true), zoomFit: () => this.glide({ z: null }), fitOff: String(!c.z),
       wheel: (e) => { e.preventDefault(); this.zoom(Math.exp(clamp(e.deltaY, -240, 240) * 0.0018)); },
       // Drag to turn the camera around the center of the view. A press on a label is left alone, so that its click still arrives.
       orbit: (e) => {
@@ -608,6 +656,8 @@ class Transferencia extends JanoCore {
     root.addEventListener('jano:tema', () => view.setState({}));
     if (root.ResizeObserver) new root.ResizeObserver(() => view.setState({})).observe(canvas); else root.addEventListener('resize', () => view.setState({}));
     view.setState({});
+    // Opening: the view comes down from further out and to the side, once.
+    if (view._pose && view.scene.gl) { const p = view._pose; view._pose = { az: p.az - 40, el: Math.min(80, p.el + 24), half: p.half * 2.4, ctr: p.ctr }; view.glide({}, 1200); }
     view.probe();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
