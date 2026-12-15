@@ -26,8 +26,8 @@ class Comparacao extends JanoCore {
       problem: 'Terra para Marte, partida em ' + this.dateOf(Q.jd) + ', encontro heliocêntrico: sai com a velocidade da Terra e chega com a de Marte. Veículo de ' + n(P.m0_kg, 0) + ' kg, ' + n(P.m_dry_kg, 0) + ' kg de massa seca, ' + n(P.isp_s, 0) + ' s e ' + n(P.f_max_n, 1) + ' N',
       hDv: n(Q.dvH, 2), hFuel: n(Q.fuel(Q.dvH), 1), hTof: n(Q.tofH, 0),
       lDv: n(Q.dvL, 2), lFuel: n(Q.fuel(Q.dvL), 1), lTof: n(Q.tof, 0), lClose: n(Q.close, 0), ms: n(Q.ms, 0),
-      pBg: R ? 'background: rgba(232,135,43,.14)' : '', pName: R ? 'font-weight: 600' : 'font-weight: 400; color: #A89880',
-      pSit: R ? 'calculado em Python' : 'sem resultado', pSitStyle: R ? 'color: #F2A455' : 'color: #A89880',
+      pBg: R ? 'background: var(--sel)' : '', pName: R ? 'font-weight: 600' : 'font-weight: 400; color: var(--areia-2)',
+      pSit: R ? 'calculado em Python' : 'sem resultado', pSitStyle: R ? 'color: var(--especiaria-2)' : 'color: var(--areia-2)',
       pDv: R ? n(K.delta_v_m_s / 1000, 2) + ' km/s' : '', pFuel: R ? n(K.fuel_kg, 1) + ' kg' : '', pTof: R ? n(Q.tof, 0) + ' d' : '',
       pErr: R ? n(K.terminal_error_m, 1) + ' m' : '', pViol: R ? String(K.constraint_violations) : '',
       pTime: R ? secs(K.runtime_s) + (K.warm_start ? ', a quente' : '') : '', pRob: R ? 'sem ensaio' : '',
@@ -38,7 +38,7 @@ class Comparacao extends JanoCore {
         return { d: n(s.d, 0) + ' d', arr: this.dateOf(Q.jd + s.d), dvL: s.dvL == null ? '' : n(s.dvL, 2) + ' km/s', fL: fL == null ? '' : n(fL, 1) + ' kg',
           dvP: n(k.delta_v_m_s / 1000, 2) + ' km/s', fP: n(k.fuel_kg, 1) + ' kg', extra: fL == null ? '' : (k.fuel_kg >= fL ? '+' : '−') + n(Math.abs(k.fuel_kg - fL), 1) + ' kg',
           burn: n(k.burn_time_s / 86400, 1) + ' d em ' + k.thrust_arcs, err: n(k.terminal_error_m, 1) + ' m', gap: k.homotopy_eps > 0 ? 'até ' + n(k.optimality_gap_kg, 3) + ' kg' : 'exata',
-          bg: s.r === R ? 'background: rgba(232,135,43,.14)' : '' };
+          bg: s.r === R ? 'background: var(--sel)' : '' };
       })
     };
   }

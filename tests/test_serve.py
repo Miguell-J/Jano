@@ -45,7 +45,7 @@ def test_progress_only_observes():
     assert seen[-1]["shots"] == sum(1 for s in seen if not s["step_done"])
     # The last shot, as the interface draws it: an arc that ends on the target.
     last = shot(problem, seen[-1])
-    assert last["miss_km"] < 1.0 and len(last["xy_km"]) == len(last["throttle"]) == len(last["t_frac"])
+    assert last["miss_km"] < 1.0 and len(last["xyz_km"]) == len(last["throttle"]) == len(last["t_frac"]) and len(last["xyz_km"][0]) == 3
     assert set(last["throttle"]) <= {0.0, 1.0}
     # A warm start from that solution reports a single stage.
     again = []

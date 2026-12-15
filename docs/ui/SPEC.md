@@ -27,14 +27,21 @@ A moldura é igual nas três: barra superior com o logo, as abas e o contexto; b
 
 ### 3.1 Transferência (`ui/index.html`)
 
-| Bloco | Conteúdo |
+A página é uma bancada, na linha do GMAT (árvore de recursos, sequência da missão, vista de órbita) e do EMTG (relatório de eventos), com o desenho da seção 6.
+
+| Região | Conteúdo |
 | --- | --- |
-| Missão | Origem e destino (oito planetas), tipo de chegada (entrar em órbita ou sobrevoo), data de partida, duração do voo (controle deslizante e campo numérico), botão "Buscar melhor janela" e a lista de métodos. No modo Pontryagin: solução exibida, efemérides do problema, botão "Resolver com Pontryagin" e o quadro do cálculo em andamento |
-| Resultado | Δv total, propelente, duração com data de chegada, energia de partida C3 (Lambert) ou tempo de empuxo (Pontryagin) |
-| Veículo e corpos | Campos numéricos de massa inicial, massa seca, impulso específico e empuxo máximo; no Lambert, também as altitudes das órbitas de partida e de chegada e a duração estimada das queimas; aceleração inicial e razão de massas; GM, raio, semieixo, excentricidade, período e esfera de influência da origem e do destino |
-| Mapa | Órbitas no plano da eclíptica, planetas e luas na data do cursor, arco de transferência, impulsos ou arcos de empuxo, nave. Centro da vista, zoom, camadas, barra de reprodução e a tabela das luas do planeta em foco |
-| Instante | Data do cursor, fase, distância ao Sol, velocidade, distâncias à origem e ao destino, massa, longitude eclíptica, propelente gasto e a gastar, restrições |
-| Linha do tempo | Distância ao Sol (nave, origem e destino), impulsos e distância ao destino; cursor arrastável; exportação da trajetória em CSV e, no Pontryagin, do resultado em JSON |
+| Barra superior | Páginas, escolha do solver (Lambert ou Pontryagin; os métodos futuros aparecem desabilitados), "Executar" (resolve o problema de Pontryagin com os campos atuais), "Cancelar" durante o cálculo, estado da solução e o botão do tema |
+| Recursos (esquerda) | Árvore: jornada, sonda e motor, origem, destino, solver e as saídas. Um recurso abre suas propriedades à direita; uma saída troca a aba do centro |
+| Sequência da missão (esquerda) | Uma linha por evento (impulso, cruzeiro, arco de empuxo, sobrevoo), com data, duração, custo e massa ao fim; clicar leva o cursor ao evento |
+| Aba Vista de órbita | A vista 3D, com centro, câmera, zoom e camadas; abaixo, as faixas de empuxo e de massa alinhadas ao cursor, o controle de tempo e a reprodução |
+| Aba Gráficos | Distância ao Sol (nave, origem e destino), impulsos ou função de comutação e distância ao destino; cursor arrastável |
+| Aba Relatório de eventos | A sequência como tabela e a exportação da trajetória em CSV e, no Pontryagin, da solução em JSON |
+| Aba Luas | Tabela das luas do planeta em foco |
+| Mensagens (centro, embaixo) | Problema, método, resultado e o que o solver informa; durante um cálculo, a etapa, o tiro, a escada da homotopia e o perfil do motor |
+| Propriedades (direita) | Do recurso escolhido. Jornada: origem e destino (oito planetas), tipo de chegada, data de partida, duração, "Buscar melhor janela". Sonda e motor: massa inicial, massa seca, impulso específico, empuxo máximo e, no Lambert, as altitudes das órbitas. Corpos: GM, raio, elementos, esfera de influência. Solver: solução exibida e efemérides do problema |
+| Instante (direita) | Data do cursor, fase, distância ao Sol, velocidade, distâncias à origem e ao destino, massa, longitude eclíptica, propelente gasto e a gastar, restrições |
+| Resumo da solução (direita) | Δv total, propelente, duração e chegada |
 
 Comportamento:
 
@@ -44,10 +51,17 @@ Comportamento:
 - Os campos numéricos valem ao sair do campo ou com Enter, e são limitados à faixa aceita. O veículo do Lambert e o do Pontryagin são guardados separadamente.
 - O cursor move a nave, todos os planetas e as luas.
 
-**Mapa.**
+**Vista 3D.** A referência de uso são as vistas de órbita do GMAT e os relatórios de eventos do EMTG; o desenho é o da seção 6.
 
-- *Centro da vista*: Sol, nave ou qualquer planeta. A vista é sempre heliocêntrica e sem rotação; só o centro acompanha o corpo escolhido na data do cursor.
-- *Zoom*: botões, "Ajustar", e Ctrl + roda do mouse (o gesto de pinça do trackpad). A roda sozinha continua rolando a página. Com o zoom automático, a vista no Sol enquadra a maior órbita envolvida; num planeta, enquadra a lua mais distante (ou a esfera de influência, se não houver lua); na nave, um quinto do enquadramento do Sol.
+- Desenhada em WebGL 1 por `ui/js/scene3d.js`, sem biblioteca. Eixos dos dados: x para o equinócio vernal, z para o norte da eclíptica (J2000). Projeção em perspectiva com 30° de campo vertical.
+- *Centro da vista*: Sol, nave ou qualquer planeta; clicar no nome de um corpo na vista também o escolhe. A vista é heliocêntrica e os eixos não giram com o corpo; só o centro o acompanha na data do cursor.
+- *Câmera*: arrastar gira em torno do centro (azimute livre, elevação de −89,5° a 89,5°); as setas do teclado fazem o mesmo em passos de 5°. "Perspectiva", "Topo" (o antigo mapa da eclíptica, x à direita e y para cima) e "Lado" são posições prontas.
+- *Zoom*: botões, "Ajustar", roda do mouse sobre a vista e as teclas + e −. Com o zoom automático, a vista no Sol enquadra a maior órbita envolvida; num planeta, a lua mais distante (ou a esfera de influência, se não houver lua); na nave, um quinto do enquadramento do Sol.
+- *Precisão*: as posições são subtraídas do centro e divididas pela distância da câmera em precisão dupla antes de irem para a placa de vídeo, de modo que os 32 bits do WebGL bastam do sistema solar inteiro até uma lua. As curvas são subdivididas até ficarem retas a 0,3 px vistas da câmera.
+- *Corpos*: discos em escala real, com tamanho mínimo de 3 px para não sumirem, iluminados pelo lado do Sol quando têm tamanho para isso.
+- *Malha*: anéis e raios no plano da eclíptica em torno do centro, a distâncias redondas (UA, ou km perto de um planeta). Esferas de influência aparecem como três círculos.
+- *Rótulos*: texto HTML sobre o canvas; um rótulo que cobriria outro já colocado é omitido.
+- Sem WebGL a vista mostra um aviso e o resto da página continua valendo.
 - *Camadas*: luas, rótulos, esferas de influência (raio de Laplace, `a (m/M)^(2/5)`) e vetores (velocidade em branco, empuxo em laranja).
 - Sol, planetas e luas são desenhados em escala quando o raio passa do tamanho mínimo do símbolo. Quando o Sol sai do quadro, uma marca na borda aponta a direção dele e diz a distância.
 - A barra de escala usa UA enquanto 0,01 UA couber, e km abaixo disso.
@@ -67,21 +81,21 @@ Estados:
 | Pontryagin sem resultado | não há resultado para o par e o solver local não responde | botão desabilitado, "sem resultado" |
 | Pontryagin a resolver | não há resultado para o par, mas o solver local responde | botão ativo com a etiqueta "resolver" |
 | Campos diferentes da solução | modo Pontryagin, formulário alterado | nota no bloco Missão e botão "Resolver com Pontryagin" habilitado |
-| Resolvendo | pedido em andamento no solver local | quadro do cálculo, tiros no mapa, botão "Cancelar" |
+| Resolvendo | pedido em andamento no solver local | quadro do cálculo, tiros na vista 3D, botão "Cancelar" |
 | Sem convergência | o solver não achou solução ou passou do limite de tempo | nota em coral com a causa |
 
 **Modo Pontryagin.** O botão "Pontryagin, empuxo contínuo" fica ativo quando há resultados para a origem e o destino escolhidos (em `ui/data/pontryagin.js` ou resolvidos na sessão) ou quando o solver local responde. Ao ativá-lo:
 
 - O problema é o encontro heliocêntrico. Data, duração e veículo ficam nos mesmos campos do formulário; "Solução exibida" lista os problemas já resolvidos para o par e, ao escolher um, os campos passam a mostrá-lo.
 - Se os campos coincidem com uma solução existente, ela é exibida. Se diferem, a página diz isso e habilita "Resolver com Pontryagin".
-- O mapa marca em laranja os arcos com empuxo ligado e mostra a direção do empuxo na nave.
+- A vista 3D marca em laranja os arcos com empuxo ligado, com a direção do empuxo ao longo deles e na nave.
 - A linha do tempo troca os impulsos pela função de comutação, com faixas onde o empuxo está ligado. A curva é comprimida por tangente hiperbólica para caber; sinal e cruzamentos de zero são exatos.
 - O painel Instante mostra empuxo, função de comutação, erro terminal no propagador independente, desvio do Hamiltoniano e folga de otimalidade.
-- Sem solução para o par, o mapa mostra a referência de Lambert até que uma seja resolvida.
+- Sem solução para o par, a vista mostra a referência de Lambert até que uma seja resolvida.
 
 **Resolver na página.** Só com a interface aberta por `python -m jano.serve` (seção 8). Sem ele os campos do veículo ficam travados no modo Pontryagin e a página explica por quê. Enquanto o solver trabalha, a página mostra o cálculo de verdade, não um indicador genérico:
 
-- No mapa, o arco de cada tiro (uma integração da trajetória com os coestados daquela tentativa), os tiros anteriores esmaecidos, o alvo (o destino na data de chegada) e uma linha tracejada do fim do tiro até o alvo. A solução anterior fica esmaecida.
+- Na vista 3D, o arco de cada tiro (uma integração da trajetória com os coestados daquela tentativa), os tiros anteriores esmaecidos, o alvo (o destino na data de chegada) e uma linha tracejada do fim do tiro até o alvo. A solução anterior fica esmaecida.
 - No quadro do cálculo: a fase (partida aleatória N de 20 no problema de energia, homotopia com o ε corrente, ou partida de uma solução vizinha), o número do tiro, o erro de chegada em posição e velocidade, o resíduo, a escada da homotopia de ε = 1 até 0 e o perfil do motor naquele tiro, que vai de suave a liga-desliga conforme ε cai.
 - "Cancelar" encerra o processo do solver. Falhas aparecem com a causa: não convergiu, limite de tempo, campos inválidos.
 - As soluções resolvidas na sessão entram na lista marcadas com "(sessão)" e somem ao recarregar; "Exportar JSON" guarda uma delas.
@@ -164,47 +178,34 @@ O que a referência não faz: empuxo finito, gravidade dos planetas ao longo do 
 
 ## 6. Sistema visual
 
-Direção: vidro escuro sobre fundo de deserto, com cara de instrumento industrial.
+Direção: bancada de engenharia. Painéis planos e encaixados, separados por linhas de 1 px, sem vidro, sombra ou gradiente; densidade de ferramenta de mesa (controles de 28 a 34 px); rótulos em caixa normal. A paleta continua a de Duna, contida.
 
-### Cores
+### Temas
 
-| Nome | Valor | Uso |
-| --- | --- | --- |
-| noite | `#0D0A08` | fundo |
-| painel | `#15100C` | células e campos opacos |
-| areia | `#E8DCC8` | texto |
-| areia 2 | `#A89880` | texto secundário, rótulos |
-| especiaria | `#E8872B` | impulso, escolha ativa |
-| especiaria 2 | `#F2A455` | texto de destaque |
-| ibad | `#4AA3DF` | integrado, origem |
-| duna | `#D9BE8E` | restante, destino |
-| ok | `#86C29A` | restrição cumprida |
-| falha | `#F0806A` | restrição violada, extrapolação |
+Escuro (padrão) e claro, trocados pelo botão "Modo claro" da barra superior das três páginas. `ui/js/tema.js` grava a escolha em `localStorage` (chave `jano.tema`) e põe `data-tema="claro"` em `<html>` antes de a página ser desenhada. Todas as cores do HTML, do CSS e dos scripts são variáveis de `ui/css/jano.css`; a vista 3D (classe `.vp`) redeclara as do tema escuro, então fica escura nos dois temas, como a vista de órbita do GMAT.
 
-Azul e areia nunca trocam de papel: azul é passado e origem, areia é futuro e destino. Laranja só marca empuxo e o que está ativo.
+| Variável | Escuro | Claro | Uso |
+| --- | --- | --- | --- |
+| `--noite` | `#171411` | `#D9D4CA` | fundo da página |
+| `--painel` | `#1F1B17` | `#F5F2EC` | painéis |
+| `--barra` | `#28231D` | `#E7E2D8` | cabeçalhos de painel, barras |
+| `--linha` | `#3B342B` | `#C1B9AB` | todas as linhas de 1 px |
+| `--campo` | `#171411` | `#FFFFFF` | campos de entrada |
+| `--areia` | `#E8DCC8` | `#1E1A15` | texto |
+| `--areia-2` | `#A89880` | `#5A5145` | texto secundário |
+| `--especiaria` | `#E8872B` | `#A8560A` | empuxo, escolha ativa, ação principal |
+| `--especiaria-2` | `#F2A455` | `#8A4508` | texto de destaque |
+| `--ibad` | `#4AA3DF` | `#1B6AA5` | o que já foi percorrido |
+| `--duna` | `#D9BE8E` | `#7A6233` | o que falta percorrer |
+| `--ok`, `--falha` | `#86C29A`, `#F0806A` | `#2F7D4A`, `#B3372A` | estado |
+| `--cursor` | `#FFF4E1` | `#1E1A15` | cursor de tempo |
+| `--sobre` | `#1A1206` | `#FFFFFF` | texto sobre preenchimento de destaque |
+
+Estado nunca depende só da cor: há sempre um texto ou uma forma junto (quadrado cheio ou vazado, rótulo da fase).
 
 ### Tipografia
 
-| Família | Uso |
-| --- | --- |
-| Barlow Semi Condensed, 600, caixa alta com espaçamento | títulos de painel, rótulos, abas, etiquetas |
-| Barlow | texto corrido e rótulos de gráfico |
-| IBM Plex Mono | todo valor numérico |
-
-### Painel de vidro (classe `.g`)
-
-Fundo `rgba(17,13,10,.74)` com desfoque de 22 px, borda de 1 px em areia a 14%, canto de 6 px, brilho interno no topo. Todo painel tem uma barra de título (`.ph`) com o nome à esquerda e contexto à direita.
-
-### Formas de estado
-
-| Forma | Significado |
-| --- | --- |
-| quadrado cheio verde | cumprido |
-| quadrado cheio coral | violado |
-| quadrado vazado | medida sem limite |
-| losango laranja | impulso |
-| anel com ponto | planeta de origem (azul) ou destino (areia) |
-| retículo branco | nave |
+IBM Plex Sans em toda a interface, com algarismos tabulares; IBM Plex Mono só na janela de mensagens. Títulos de painel em 12,5 a 13 px, peso 600; texto em 13 px.
 
 ## 7. Estrutura do código
 
@@ -214,6 +215,8 @@ ui/
   css/jano.css          tokens, moldura e classes compartilhadas
   js/view.js            ligação entre valores e HTML, sem dependências
   js/jano-core.js       dados do JPL, efemérides, Lambert, missão
+  js/scene3d.js         vista 3D em WebGL: câmera, linhas e corpos
+  js/tema.js            tema escuro ou claro, carregado no <head>
   js/transferencia.js   tela Transferência
   js/validacao.js       tela Validação
   js/comparacao.js      tela Comparação
@@ -304,6 +307,8 @@ Campos do pedido: `origin`, `target`, `departure` (AAAA-MM-DD) ou `departure_jd`
 
 **Acompanhamento do cálculo.** `jano.indirect.solve` aceita `progress`, uma função chamada a cada tiro e ao fim de cada busca de raiz com a fase, o ε, as incógnitas e os resíduos. Ela só observa: com e sem `progress` o resultado é idêntico (testado). O servidor repassa no máximo um tiro a cada 0,1 s, mais o último de cada busca, reintegrando o arco com tolerância frouxa só para desenhar; os erros de chegada mostrados vêm dos resíduos do próprio solver. Custo medido: 8,3 s sem acompanhamento e 9,1 s com, no caso de 305 dias.
 
+- O serviço limita a biblioteca de álgebra linear a uma thread (`OPENBLAS_NUM_THREADS=1` e equivalentes, se ainda não definidas). Com várias, num computador com pouca memória livre o processo do solver ficava parado em "Preparando o problema" em vez de falhar; os problemas têm 8 incógnitas e não ganham nada com threads.
+
 ### O que o solver faz
 
 `src/jano/indirect.py` resolve o problema de `docs/model.tex` com tempo final fixo pelo princípio de Pontryagin, que é a HJB ao longo de uma trajetória: os coestados são o gradiente da função valor.
@@ -369,17 +374,20 @@ Os tempos são de um notebook comum, em Python. Todas as soluções da tabela fe
 - O solver converge entre Vênus, Terra e Marte na janela certa; para Mercúrio e para os planetas externos as partidas a frio falharam nos casos testados (tabela da seção 8).
 - A solução é um extremo local; não há prova de ótimo global.
 - As soluções resolvidas na sessão somem ao recarregar a página.
-- O mapa é o plano da eclíptica visto de cima; não há vista em 3D nem rotação.
+- A vista 3D não tem texturas nem os anéis de Saturno, e não esconde o que está atrás de um corpo (não usa teste de profundidade; os corpos são ordenados do mais distante para o mais próximo). A orientação dos polos dos planetas não é desenhada.
 
 ## 11. Relação com o roteiro do README
 
-| Etapa | O que muda na interface |
-| --- | --- |
-| 1. Validar propagação de Kepler | Validação passa a ler a saída do pytest em vez de recalcular |
-| 2. Efemérides do JPL e harmônicos | `jano-core.js` deixa de embarcar elementos; as luas passam a vir de SPICE e entram na gravidade; entram asteroides; dois ensaios novos na Validação |
-| 3. Otimização direta e Pontryagin | Pontryagin feito com gravidade do Sol e resolvido a pedido da página, entre Vênus, Terra e Marte; falta a otimização direta, a realimentação por Riccati e um ponto de partida que funcione para os outros pares |
-| 4. HJB reduzido | um método habilitado; visualização da função valor |
-| 5. Valor neural, RL e MPC | três métodos habilitados; coluna Robustez preenchida com ensaios sob perturbação |
+O roteiro passou a ser o de versões JANO 0.1 a 1.0, com o núcleo numérico em Rust. O que existe hoje está em Python e JavaScript e serve de referência para a portagem.
+
+| Versão | O que já existe | O que muda na interface |
+| --- | --- | --- |
+| 0.1 Astrodynamics Core | Lambert de uma revolução, efemérides por elementos do JPL, propagação kepleriana e numérica, busca de janela, balanço de massa (em JavaScript e Python) | o núcleo em Rust substitui `jano-core.js`; entram Lambert multirrevolução e o diagrama porkchop |
+| 0.2 High-Fidelity Dynamics | empuxo finito e massa variável, só com a gravidade do Sol | N corpos (as luas entram na gravidade), harmônicos, radiação solar, arrasto, relatividade; ensaios novos na Validação |
+| 0.3 Trajectory Optimization | Pontryagin com homotopia, entre Vênus, Terra e Marte | otimização direta, multiple shooting, colocação, multiobjetivo |
+| 0.4 Advanced Mission Design | nada | assistências gravitacionais e vários destinos na sequência da missão; pontos de Lagrange e variedades na vista 3D |
+| 0.5 Optimal Feedback Control | nada | HJB, LQR, MPC e valor neural como métodos; coluna Robustez da Comparação |
+| 0.6 a 1.0 | nada | navegação, gêmeo digital e plataforma: telas próprias, a definir |
 
 ## 12. Checagens
 
@@ -398,4 +406,4 @@ node ui/tools/check-moons.cjs
 
 O Python tem testes próprios, que rodam com `pytest`: `tests/test_indirect.py` e `tests/test_ephemeris.py` (convergência, condições necessárias, chegada ao alvo no propagador independente) e `tests/test_serve.py` (validação dos pedidos, o acompanhamento que só observa, um problema com outra massa inicial, e o servidor respondendo estado, páginas e erros).
 
-O que foi conferido à mão num Chrome sem interface, em 15 dez 2026, e não tem teste automático: os campos do veículo, as vistas centradas em cada planeta, a reprodução com mudança de velocidade e pausa, um cálculo completo pela página com os tiros no mapa, o cancelamento e as larguras de 720 e 390 px.
+O que foi conferido à mão num Chrome sem interface (WebGL por software), em 15 dez 2026, e não tem teste automático: a vista 3D nas três posições de câmera e centrada em cada corpo, girar arrastando, zoom pela roda, clique num rótulo, e os tiros do solver desenhados em 3D durante um cálculo. Além disso: os campos do veículo, as vistas centradas em cada planeta, a reprodução com mudança de velocidade e pausa, um cálculo completo pela página com os tiros na vista 3D, o cancelamento e as larguras de 720 e 390 px.

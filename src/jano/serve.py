@@ -19,10 +19,17 @@ import http.server
 import json
 import math
 import multiprocessing
+import os
 import pathlib
 import threading
 import time
 import urllib.parse
+
+# The problems here have 8 unknowns and 14 equations: threads in the linear algebra library bring nothing,
+# and each one reserves memory of its own. With many of them, a solver process on a machine short of memory
+# stalled inside the library instead of failing. This has to be set before numpy is first imported.
+for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_name, "1")
 
 from . import ephemeris
 from .export import DIGITS, _round
@@ -100,16 +107,16 @@ def shot(problem, info, points=64):
         y, pieces = flow(z, info["eps"], x0, T, thrust, c, rtol=1e-7, atol=1e-9, dense=True)
     except (ArithmeticError, ValueError, ZeroDivisionError):
         return out
-    xy, u = [], []
+    xyz, u = [], []
     for t0, t1, regime, dense in pieces:
         if t1 <= t0:
             continue
         for t in [t0 + (t1 - t0) * i / (n - 1) for n in [max(2, int(round(points * (t1 - t0) / T)) + 1)] for i in range(n)]:
             w = dense(t)
             rho = _switching(w, c, z[7])
-            xy.append([round(float(w[0]) * problem.du_km), round(float(w[1]) * problem.du_km)])
+            xyz.append([round(float(w[i]) * problem.du_km) for i in range(3)])
             u.append(0.0 if regime == OFF else round(min(1.0, max(0.0, 0.5 - rho / (2.0 * info["eps"]))), 3) if regime == MID else 1.0)
-    out.update(xy_km=xy, throttle=u, t_frac=_fractions(pieces, points, T))
+    out.update(xyz_km=xyz, throttle=u, t_frac=_fractions(pieces, points, T))
     return out
 
 

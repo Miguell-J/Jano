@@ -1,0 +1,23 @@
+/*
+ * Theme of the JANO interface: dark (default) or light. Loaded in <head>, so the choice is applied before the page paints.
+ * The choice is kept in localStorage under 'jano.tema'. The button with id "tema", if the page has one, switches it.
+ */
+(function () {
+  'use strict';
+  var KEY = 'jano.tema', root = document.documentElement;
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(theme) { if (theme === 'claro') root.setAttribute('data-tema', 'claro'); else root.removeAttribute('data-tema'); }
+  apply(stored());
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.getElementById('tema');
+    if (!button) return;
+    function label() { button.textContent = root.getAttribute('data-tema') === 'claro' ? 'Modo escuro' : 'Modo claro'; }
+    button.addEventListener('click', function () {
+      var next = root.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* private mode: the choice lasts until the page closes */ }
+      label();
+    });
+    label();
+  });
+})();

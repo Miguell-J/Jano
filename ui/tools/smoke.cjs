@@ -88,16 +88,33 @@ if (res.length) {
   check('Every result reports its independent terminal error', res.every((r) => r.metrics.terminal_error_m < 1000), 'largest ' + Math.max.apply(null, res.map((r) => r.metrics.terminal_error_m)).toFixed(1) + ' m');
   view.renderVals().setD({ target: { value: '4' } });
   check('Leaving the solved pair returns to Lambert', view.renderVals().isLam === true);
-  // The map: every camera draws, and the moons appear when the view is on their planet.
-  const cams = new Transferencia();
+  // The 3D view: every camera builds a finite frame, and the moons appear when the view is on their planet.
+  const cams = new Transferencia(), { camera } = require('../js/scene3d.js');
+  const finite = (f) => f.bodies.every((b) => b.p.concat([b.r]).every(isFinite)) && f.lines.every((l) => l.polys.every((q) => q.length % 3 === 0 && q.every(isFinite)));
+  const arcOf = (f) => f.lines[7].polys[0].length + f.lines[8].polys[0].length;
   let drawn = 0;
-  ['sun', 'craft', '0', '1', '2', '3', '4', '5', '6', '7'].forEach((cam) => { cams.renderVals().setCam({ target: { value: cam } }); const q = cams.renderVals(), arc = q.past.length + q.future.length > 20; if ((arc || /^\d$/.test(cam)) && !/NaN|Infinity/.test(q.past + q.future + q.others + q.oOrbit + q.dOrbit + q.moonRings + q.sunTr + q.craft)) drawn++; });
-  check('All 10 map centers draw finite paths, with the arc in the Sun and spacecraft views', drawn === 10, drawn + ' of 10');
+  ['sun', 'craft', '0', '1', '2', '3', '4', '5', '6', '7'].forEach((cam) => { cams.renderVals().setCam({ target: { value: cam } }); cams.renderVals(); if (finite(cams._frame) && arcOf(cams._frame) > 60) drawn++; });
+  check('All 10 centers of the 3D view build a finite frame with the arc', drawn === 10, drawn + ' of 10');
   cams.renderVals().setCam({ target: { value: '5' } });
-  const sat = cams.renderVals();
-  check('Centered on Saturn, its seven moons are drawn', sat.moonDots.length === 7 && sat.moonRows.length === 7, sat.fov);
+  const sat = cams.renderVals(), satMoons = cams._frame.bodies.filter((b) => b.min === 1.8).length;
+  check('Centered on Saturn, its seven moons are drawn', satMoons === 7 && sat.moonRows.length === 7, sat.fov);
   cams.renderVals().zoomIn();
   check('Zoom narrows the field', cams.renderVals().fov !== sat.fov, sat.fov + ' to ' + cams.renderVals().fov);
+  // The camera: the point it looks at lands in the middle of the view, and from the top x points right and y up.
+  const top = camera(-90, 89.5, 800, 600), mid3 = top.project([0, 0, 0]), px = top.project([0.1, 0, 0]), py = top.project([0, 0.1, 0]);
+  check('Camera: center, and x right and y up seen from the top', Math.abs(mid3[0] - 400) < 1e-6 && Math.abs(mid3[1] - 300) < 1e-6 && px[0] > 400 && Math.abs(px[1] - 300) < 1 && py[1] < 300 && Math.abs(py[0] - 400) < 1e-6 && top.project([0, 0, 2]) === null);
+  const side = camera(-90, 0, 800, 600), up = side.project([0, 0, 0.1]);
+  check('Camera: from the side the ecliptic north points up, one unit is ' + side.scale.toFixed(0) + ' px at the center', up[1] < 300 && Math.abs(up[0] - 400) < 1e-6 && Math.abs((300 - up[1]) - 0.1 * side.scale) < 1e-6);
+  // The view is truly three-dimensional: the orbit of Mercury leaves the plane of the ecliptic by about 7 degrees.
+  cams.renderVals().setCam({ target: { value: 'sun' } });
+  cams.renderVals().setO({ target: { value: '0' } });
+  cams.renderVals();
+  const ring = cams._frame.lines[2].polys[0];
+  let zmax = 0, rmax = 0;
+  for (let i = 0; i < ring.length; i += 3) { zmax = Math.max(zmax, Math.abs(ring[i + 2])); rmax = Math.max(rmax, Math.hypot(ring[i], ring[i + 1])); }
+  check('The orbit of Mercury is drawn out of the ecliptic', zmax / rmax > 0.08 && zmax / rmax < 0.13, 'largest height ' + (100 * zmax / rmax).toFixed(1) + ' % of the largest radius');
+  const seqV = cams.renderVals();
+  check('Mission sequence lists the events in order', seqV.seq.length >= 3 && seqV.seq.every((q) => q.tipo && q.quando && q.massa), seqV.seq.map((q) => q.tipo).join(', '));
   // The cursor between two samples lies on the Hermite arc, far closer to the truth than a straight chord.
   const fine = new Transferencia(); fine.renderVals().pickPmp();
   fine.setState({ k: 333.3 }); const mid = fine.renderVals();

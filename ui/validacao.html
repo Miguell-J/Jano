@@ -6,37 +6,26 @@
 <title>JANO: Validação</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/jano.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%230D0A08'/%3E%3Cpath d='M12 4a10 10 0 0 0 0 20z' fill='%234AA3DF'/%3E%3Cpath d='M16 4a10 10 0 0 1 0 20z' fill='none' stroke='%23E8872B' stroke-width='2'/%3E%3C/svg%3E">
+<script src="js/tema.js"></script>
 </head>
 <body>
 <div class="app" data-app data-cloak>
-  <svg class="app-contours" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <g fill="none" stroke="#E8A45C" stroke-width="1" vector-effect="non-scaling-stroke">
-      <path d="M0 140C220 90 380 170 620 150S1100 60 1440 120" opacity="0.10"/>
-      <path d="M0 230C260 170 420 260 680 240S1140 150 1440 215" opacity="0.10"/>
-      <path d="M0 330C240 280 460 360 720 330S1180 250 1440 320" opacity="0.12"/>
-      <path d="M0 440C280 380 480 470 760 440S1200 360 1440 430" opacity="0.12"/>
-      <path d="M0 550C260 500 520 590 800 550S1220 480 1440 545" opacity="0.14"/>
-      <path d="M0 660C300 600 540 700 840 660S1240 600 1440 655" opacity="0.16"/>
-      <path d="M0 770C280 720 580 810 880 770S1260 720 1440 765" opacity="0.18"/>
-      <path d="M0 860C320 820 600 890 900 860S1280 830 1440 858" opacity="0.2"/>
-    </g>
-  </svg>
-  <header class="g app-bar">
-    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px">
-      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="#4AA3DF"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="#E8872B" stroke-width="2"/></svg>
-      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.22em">JANO</span>
+  <header class="app-bar">
+    <div style="display: flex; align-items: center; gap: 9px; min-height: 42px">
+      <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="var(--ibad)"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="var(--especiaria)" stroke-width="2"/></svg>
+      <span style="font-size: 15px; font-weight: 600; letter-spacing: 0.08em">JANO</span>
     </div>
-    <nav aria-label="Etapas" style="display: flex; flex-wrap: wrap">
+    <nav aria-label="Páginas" style="display: flex; flex-wrap: wrap">
       <a class="tab" href="validacao.html" aria-current="page">Validação</a>
       <a class="tab" href="index.html">Transferência</a>
       <a class="tab" href="comparacao.html">Comparação</a>
     </nav>
-    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px">
-      <span class="lab">Propagação e efemérides</span>
-      <span class="tag" style="color: #F2A455; border-color: rgba(232,135,43,.6)">Demonstração</span>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 5px 0">
+      <span class="lab">Sistema solar, dados do JPL</span>
+      <button type="button" id="tema" class="btn">Modo claro</button>
     </div>
   </header>
   <div class="app-main">
@@ -50,29 +39,29 @@
       </div>
       <div style="display: flex; align-items: center; gap: 10px">
         <span id="l-h" class="lab">Passo</span>
-        <div role="group" aria-labelledby="l-h" style="display: flex; border: 1px solid rgba(232,220,200,.22); border-radius: 4px; overflow: hidden">
-          <j-for data-list="steps" data-as="o"><button type="button" data-bind-aria-pressed="{{o.on}}" data-on-click="o.pick" class="n" data-bind-style="font-size: 13px; min-width: 58px; min-height: 44px; padding: 0 10px; border: 0; border-right: 1px solid rgba(232,220,200,.14); cursor: pointer; background: {{o.bg}}; color: {{o.fg}}; font-weight: {{o.w}}">{{o.label}}</button></j-for>
+        <div role="group" aria-labelledby="l-h" style="display: flex; border: 1px solid var(--linha); border-radius: 4px; overflow: hidden">
+          <j-for data-list="steps" data-as="o"><button type="button" data-bind-aria-pressed="{{o.on}}" data-on-click="o.pick" class="n" data-bind-style="font-size: 13px; min-width: 58px; min-height: 44px; padding: 0 10px; border: 0; border-right: 1px solid var(--linha); cursor: pointer; background: {{o.bg}}; color: {{o.fg}}; font-weight: {{o.w}}">{{o.label}}</button></j-for>
         </div>
       </div>
     </div>
     <div style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px">
-      <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+      <div style="overflow-x: auto; border-radius: 4px; background: var(--noite); border: 1px solid var(--linha)">
         <svg viewBox="0 0 760 420" role="img" aria-label="Desvio relativo da energia e erro do raio ao longo de uma volta" style="display: block; width: 100%; min-width: 560px; height: auto">
-          <defs><pattern id="gr" width="53.67" height="35" x="96" y="40" patternUnits="userSpaceOnUse"><path d="M53.67 0H0V35" fill="none" stroke="#E8DCC8" stroke-opacity="0.08" stroke-width="1"/></pattern></defs>
-          <rect x="96" y="40" width="644" height="140" fill="url(#gr)" stroke="#E8DCC8" stroke-opacity="0.18"/>
-          <rect x="96" y="250" width="644" height="140" fill="url(#gr)" stroke="#E8DCC8" stroke-opacity="0.18"/>
-          <text x="96" y="28" style="fill: #E8DCC8; font-weight: 600">Energia específica, desvio relativo</text>
-          <line x1="96" y1="110" x2="740" y2="110" stroke="#E8DCC8" stroke-opacity="0.4" stroke-width="1"/>
+          <defs><pattern id="gr" width="53.67" height="35" x="96" y="40" patternUnits="userSpaceOnUse"><path d="M53.67 0H0V35" fill="none" stroke="var(--areia)" stroke-opacity="0.08" stroke-width="1"/></pattern></defs>
+          <rect x="96" y="40" width="644" height="140" fill="url(#gr)" stroke="var(--areia)" stroke-opacity="0.18"/>
+          <rect x="96" y="250" width="644" height="140" fill="url(#gr)" stroke="var(--areia)" stroke-opacity="0.18"/>
+          <text x="96" y="28" style="fill: var(--areia); font-weight: 600">Energia específica, desvio relativo</text>
+          <line x1="96" y1="110" x2="740" y2="110" stroke="var(--areia)" stroke-opacity="0.4" stroke-width="1"/>
           <text x="88" y="48" text-anchor="end">+{{eMax}}</text>
           <text x="88" y="114" text-anchor="end">0</text>
           <text x="88" y="182" text-anchor="end">−{{eMax}}</text>
-          <path data-bind-d="{{ePath}}" fill="none" stroke="#4AA3DF" stroke-width="2"/>
-          <text x="96" y="238" style="fill: #E8DCC8; font-weight: 600">Raio, erro em relação a 7.000 km, em metros</text>
-          <line x1="96" y1="320" x2="740" y2="320" stroke="#E8DCC8" stroke-opacity="0.4" stroke-width="1"/>
+          <path data-bind-d="{{ePath}}" fill="none" stroke="var(--ibad)" stroke-width="2"/>
+          <text x="96" y="238" style="fill: var(--areia); font-weight: 600">Raio, erro em relação a 7.000 km, em metros</text>
+          <line x1="96" y1="320" x2="740" y2="320" stroke="var(--areia)" stroke-opacity="0.4" stroke-width="1"/>
           <text x="88" y="258" text-anchor="end">+{{rMax}}</text>
           <text x="88" y="324" text-anchor="end">0</text>
           <text x="88" y="392" text-anchor="end">−{{rMax}}</text>
-          <path data-bind-d="{{rPath}}" fill="none" stroke="#E8872B" stroke-width="2"/>
+          <path data-bind-d="{{rPath}}" fill="none" stroke="var(--especiaria)" stroke-width="2"/>
           <text x="96" y="410" text-anchor="middle">0</text>
           <text x="257" y="410" text-anchor="middle">1.457 s</text>
           <text x="418" y="410" text-anchor="middle">2.914 s</text>
@@ -90,16 +79,16 @@
       <div class="test">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h3>Fechamento da órbita</h3>
-          <j-if data-test="closeOk"><span class="tag" style="color: #86C29A; border-color: #86C29A">passa</span></j-if>
-          <j-if data-test="closeBad"><span class="tag" style="color: #140D07; background: #F0806A; border-color: #F0806A">falha</span></j-if>
+          <j-if data-test="closeOk"><span class="tag" style="color: var(--ok); border-color: var(--ok)">passa</span></j-if>
+          <j-if data-test="closeBad"><span class="tag" style="color: var(--sobre); background: var(--falha); border-color: var(--falha)">falha</span></j-if>
         </div>
         <p>Distância entre fim e início <b class="n">{{closure}} m</b>, limite 0,1 m.</p>
-        <j-if data-test="closeBad"><p style="color: #F0806A">Reduza o passo para 10 s ou menos.</p></j-if>
+        <j-if data-test="closeBad"><p style="color: var(--falha)">Reduza o passo para 10 s ou menos.</p></j-if>
       </div>
       <div class="test">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h3>Massa constante sem empuxo</h3>
-          <span class="tag" style="color: #86C29A; border-color: #86C29A">passa</span>
+          <span class="tag" style="color: var(--ok); border-color: var(--ok)">passa</span>
         </div>
         <p>Variação em uma volta <b class="n">0 kg</b>, limite de igualdade exata.</p>
       </div>
@@ -118,8 +107,8 @@
         <p>Maior desvio relativo <b class="n">{{hMax}}</b>.</p>
       </div>
       <h3 class="sec" style="margin: 18px 0 2px">Ainda sem ensaio</h3>
-      <div class="kv"><span>Efemérides de alta precisão por SPICE</span><span class="tag">etapa 2</span></div>
-      <div class="kv"><span>Harmônicos esféricos locais</span><span class="tag">etapa 2</span></div>
+      <div class="kv"><span>Efemérides de alta precisão por SPICE</span><span class="tag">JANO 0.1</span></div>
+      <div class="kv"><span>Harmônicos esféricos locais</span><span class="tag">JANO 0.2</span></div>
       <p class="lab" style="margin: 12px 0 0">Limites tirados das asserções de tests/test_dynamics.py.</p>
     </div>
   </section>
@@ -134,7 +123,7 @@
     <span class="tag">conferido em 15 dez 2026</span>
   </div>
   <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
-    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+    <div style="overflow-x: auto; border-radius: 4px; background: var(--noite); border: 1px solid var(--linha)">
       <table class="t">
         <thead>
           <tr>
@@ -227,7 +216,7 @@
     <span class="tag">conferido em 15 dez 2026</span>
   </div>
   <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
-    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+    <div style="overflow-x: auto; border-radius: 4px; background: var(--noite); border: 1px solid var(--linha)">
       <table class="t">
         <thead>
           <tr>
@@ -428,7 +417,7 @@
   </div>
 </section>
   </div>
-  <footer class="g lab app-status">
+  <footer class="lab app-status">
     <span class="sb">Integrador RK4, passo fixo</span>
     <span class="sb">Unidades SI</span>
     <span class="sb">Números calculados no navegador</span>

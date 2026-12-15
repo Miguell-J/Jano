@@ -39,7 +39,7 @@ class Validacao extends View {
     return {
       steps: [60, 30, 10, 5].map((v) => ({
         label: v + ' s', on: v === h ? 'true' : 'false', pick: () => this.setState({ h: v }),
-        bg: v === h ? '#E8872B' : 'transparent', fg: v === h ? '#140D07' : '#E8DCC8', w: v === h ? 600 : 400
+        bg: v === h ? 'var(--especiaria)' : 'transparent', fg: v === h ? 'var(--sobre)' : 'var(--areia)', w: v === h ? 600 : 400
       })),
       summary: ok ? '2 de 2 com limite passam' : '1 de 2 com limite falha',
       closure: R.closure >= 1 ? n(R.closure, 1) : n(R.closure, 4), closeOk: ok, closeBad: !ok,

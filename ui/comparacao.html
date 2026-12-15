@@ -6,37 +6,26 @@
 <title>JANO: Comparação</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/jano.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%230D0A08'/%3E%3Cpath d='M12 4a10 10 0 0 0 0 20z' fill='%234AA3DF'/%3E%3Cpath d='M16 4a10 10 0 0 1 0 20z' fill='none' stroke='%23E8872B' stroke-width='2'/%3E%3C/svg%3E">
+<script src="js/tema.js"></script>
 </head>
 <body>
 <div class="app" data-app data-cloak>
-  <svg class="app-contours" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <g fill="none" stroke="#E8A45C" stroke-width="1" vector-effect="non-scaling-stroke">
-      <path d="M0 140C220 90 380 170 620 150S1100 60 1440 120" opacity="0.10"/>
-      <path d="M0 230C260 170 420 260 680 240S1140 150 1440 215" opacity="0.10"/>
-      <path d="M0 330C240 280 460 360 720 330S1180 250 1440 320" opacity="0.12"/>
-      <path d="M0 440C280 380 480 470 760 440S1200 360 1440 430" opacity="0.12"/>
-      <path d="M0 550C260 500 520 590 800 550S1220 480 1440 545" opacity="0.14"/>
-      <path d="M0 660C300 600 540 700 840 660S1240 600 1440 655" opacity="0.16"/>
-      <path d="M0 770C280 720 580 810 880 770S1260 720 1440 765" opacity="0.18"/>
-      <path d="M0 860C320 820 600 890 900 860S1280 830 1440 858" opacity="0.2"/>
-    </g>
-  </svg>
-  <header class="g app-bar">
-    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px">
-      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="#4AA3DF"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="#E8872B" stroke-width="2"/></svg>
-      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.22em">JANO</span>
+  <header class="app-bar">
+    <div style="display: flex; align-items: center; gap: 9px; min-height: 42px">
+      <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="var(--ibad)"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="var(--especiaria)" stroke-width="2"/></svg>
+      <span style="font-size: 15px; font-weight: 600; letter-spacing: 0.08em">JANO</span>
     </div>
-    <nav aria-label="Etapas" style="display: flex; flex-wrap: wrap">
+    <nav aria-label="Páginas" style="display: flex; flex-wrap: wrap">
       <a class="tab" href="validacao.html">Validação</a>
       <a class="tab" href="index.html">Transferência</a>
       <a class="tab" href="comparacao.html" aria-current="page">Comparação</a>
     </nav>
-    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px">
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 5px 0">
       <span class="lab">Sistema solar, dados do JPL</span>
-      <span class="tag" style="color: #F2A455; border-color: rgba(232,135,43,.6)">Demonstração</span>
+      <button type="button" id="tema" class="btn">Modo claro</button>
     </div>
   </header>
   <div class="app-main">
@@ -49,7 +38,7 @@
     <span class="tag">mesmo problema em todas as linhas</span>
   </div>
   <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
-    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+    <div style="overflow-x: auto; border-radius: 4px; background: var(--noite); border: 1px solid var(--linha)">
       <table class="t">
         <thead>
           <tr>
@@ -67,7 +56,7 @@
         <tbody>
           <tr>
             <th scope="row" style="font-weight: 600">Hohmann coplanar circular</th>
-            <td style="color: #A89880">fórmula fechada, empuxo sem limite</td>
+            <td style="color: var(--areia-2)">fórmula fechada, empuxo sem limite</td>
             <td class="n" style="text-align: right">{{hDv}} km/s</td>
             <td class="n" style="text-align: right">{{hFuel}} kg</td>
             <td class="n" style="text-align: right">{{hTof}} d</td>
@@ -75,14 +64,14 @@
           </tr>
           <tr>
             <th scope="row" style="font-weight: 600">Lambert, 2 impulsos</th>
-            <td style="color: #A89880">calculado agora, empuxo sem limite</td>
+            <td style="color: var(--areia-2)">calculado agora, empuxo sem limite</td>
             <td class="n" style="text-align: right">{{lDv}} km/s</td>
             <td class="n" style="text-align: right">{{lFuel}} kg</td>
             <td class="n" style="text-align: right">{{lTof}} d</td>
             <td class="n" style="text-align: right">{{lClose}} km</td>
             <td class="n" style="text-align: right">0</td>
             <td class="n" style="text-align: right">{{ms}} ms</td>
-            <td style="color: #A89880">sem ensaio</td>
+            <td style="color: var(--areia-2)">sem ensaio</td>
           </tr>
           <tr data-bind-style="{{pBg}}">
             <th scope="row" data-bind-style="{{pName}}">Pontryagin, empuxo contínuo</th>
@@ -93,36 +82,36 @@
             <td class="n" style="text-align: right">{{pErr}}</td>
             <td class="n" style="text-align: right">{{pViol}}</td>
             <td class="n" style="text-align: right">{{pTime}}</td>
-            <td style="color: #A89880">{{pRob}}</td>
+            <td style="color: var(--areia-2)">{{pRob}}</td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">Otimização direta</th>
-            <td style="color: #A89880">etapa 3 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <th scope="row" style="font-weight: 400; color: var(--areia-2)">Otimização direta</th>
+            <td style="color: var(--areia-2)">JANO 0.3 do roteiro</td>
+            <td style="text-align: right; color: var(--areia-2)">sem resultado</td>
             <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">HJB de dimensão reduzida</th>
-            <td style="color: #A89880">etapa 4 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <th scope="row" style="font-weight: 400; color: var(--areia-2)">HJB de dimensão reduzida</th>
+            <td style="color: var(--areia-2)">JANO 0.5 do roteiro</td>
+            <td style="text-align: right; color: var(--areia-2)">sem resultado</td>
             <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">Função valor neural</th>
-            <td style="color: #A89880">etapa 5 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <th scope="row" style="font-weight: 400; color: var(--areia-2)">Função valor neural</th>
+            <td style="color: var(--areia-2)">JANO 0.5 do roteiro</td>
+            <td style="text-align: right; color: var(--areia-2)">sem resultado</td>
             <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">Aprendizado por reforço</th>
-            <td style="color: #A89880">etapa 5 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <th scope="row" style="font-weight: 400; color: var(--areia-2)">Aprendizado por reforço</th>
+            <td style="color: var(--areia-2)">fora do roteiro atual</td>
+            <td style="text-align: right; color: var(--areia-2)">sem resultado</td>
             <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">MPC</th>
-            <td style="color: #A89880">etapa 5 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <th scope="row" style="font-weight: 400; color: var(--areia-2)">MPC</th>
+            <td style="color: var(--areia-2)">JANO 0.5 do roteiro</td>
+            <td style="text-align: right; color: var(--areia-2)">sem resultado</td>
             <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
         </tbody>
@@ -143,7 +132,7 @@
     <span class="lab">{{sweepNote}}</span>
   </div>
   <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
-    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+    <div style="overflow-x: auto; border-radius: 4px; background: var(--noite); border: 1px solid var(--linha)">
       <div class="gt" role="table" aria-label="Propelente contra duração do voo">
         <div class="gr gh" role="row">
           <span role="columnheader">Duração</span><span role="columnheader">Chegada</span>
@@ -158,7 +147,7 @@
           <span role="cell" class="n r">{{w.dvL}}</span><span role="cell" class="n r">{{w.fL}}</span>
           <span role="cell" class="n r">{{w.dvP}}</span><span role="cell" class="n r">{{w.fP}}</span>
           <span role="cell" class="n r">{{w.extra}}</span><span role="cell" class="n r">{{w.burn}}</span>
-          <span role="cell" class="n r">{{w.err}}</span><span role="cell" style="color: #A89880">{{w.gap}}</span>
+          <span role="cell" class="n r">{{w.err}}</span><span role="cell" style="color: var(--areia-2)">{{w.gap}}</span>
         </div>
         </j-for>
       </div>
@@ -168,7 +157,7 @@
 </section>
 </j-if>
   </div>
-  <footer class="g lab app-status">
+  <footer class="lab app-status">
     <span class="sb">Efemérides: elementos keplerianos do JPL, 1800 a 2050</span>
     <span class="sb">GM e raios: JPL DE440 e SSD</span>
     <span class="sb">Hohmann e Lambert calculados no navegador</span>
