@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/jano.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%230D0A08'/%3E%3Cpath d='M12 4a10 10 0 0 0 0 20z' fill='%234AA3DF'/%3E%3Cpath d='M16 4a10 10 0 0 1 0 20z' fill='none' stroke='%23E8872B' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app" data-app data-cloak>
@@ -214,6 +215,216 @@
       </table>
     </div>
     <p class="lab" style="margin: 0; max-width: 120ch">A tela usa os elementos keplerianos aproximados do JPL, válidos de 1800 a 2050. O erro angular aqui é total, com latitude e distância; o nominal do JPL é só em longitude. A etapa 2 do roteiro troca esses elementos por Horizons e SPICE.</p>
+  </div>
+</section>
+
+<section class="g" aria-labelledby="h-moons">
+  <div class="ph" style="padding-top: 6px; padding-bottom: 6px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+      <h2 id="h-moons" class="pt">Luas embarcadas contra o JPL Horizons</h2>
+      <span class="lab">ângulo entre a posição da tela e a do Horizons, vista do planeta, às 00:00 TDB</span>
+    </div>
+    <span class="tag">conferido em 15 dez 2026</span>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+      <table class="t">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 16%">Lua</th>
+            <th scope="col" style="width: 14%">Planeta</th>
+            <th scope="col" style="width: 14%; text-align: right">15 mar 2012</th>
+            <th scope="col" style="width: 14%; text-align: right">1 jun 2029</th>
+            <th scope="col" style="width: 14%; text-align: right">10 set 2033</th>
+            <th scope="col" style="width: 14%; text-align: right">20 fev 2045</th>
+            <th scope="col" style="width: 14%; text-align: right">Maior erro de distância, % do semieixo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" style="font-weight: 600">Lua</th>
+            <td>Terra</td>
+            <td class="n" style="text-align: right">0,7°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">1,0°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">1,5 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Fobos</th>
+            <td>Marte</td>
+            <td class="n" style="text-align: right">6,3°</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">1,0°</td>
+            <td class="n" style="text-align: right">2,5°</td>
+            <td class="n" style="text-align: right">0,6 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Deimos</th>
+            <td>Marte</td>
+            <td class="n" style="text-align: right">2,7°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">1,3°</td>
+            <td class="n" style="text-align: right">3,0°</td>
+            <td class="n" style="text-align: right">0,0 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Io</th>
+            <td>Júpiter</td>
+            <td class="n" style="text-align: right">0,9°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,4 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Europa</th>
+            <td>Júpiter</td>
+            <td class="n" style="text-align: right">1,5°</td>
+            <td class="n" style="text-align: right">1,2°</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">2,8°</td>
+            <td class="n" style="text-align: right">0,6 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Ganimedes</th>
+            <td>Júpiter</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,1 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Calisto</th>
+            <td>Júpiter</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,0°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Mimas</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">53,9°</td>
+            <td class="n" style="text-align: right">4,9°</td>
+            <td class="n" style="text-align: right">2,2°</td>
+            <td class="n" style="text-align: right">13,1°</td>
+            <td class="n" style="text-align: right">3,5 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Encélado</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">0,9°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,9°</td>
+            <td class="n" style="text-align: right">0,5°</td>
+            <td class="n" style="text-align: right">0,9 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Tétis</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">2,6°</td>
+            <td class="n" style="text-align: right">2,2°</td>
+            <td class="n" style="text-align: right">0,9°</td>
+            <td class="n" style="text-align: right">1,0°</td>
+            <td class="n" style="text-align: right">0,2 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Dione</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,5°</td>
+            <td class="n" style="text-align: right">0,3 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Reia</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,0 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Titã</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,0°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,4 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Jápeto</th>
+            <td>Saturno</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">0,3°</td>
+            <td class="n" style="text-align: right">0,2 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Miranda</th>
+            <td>Urano</td>
+            <td class="n" style="text-align: right">5,0°</td>
+            <td class="n" style="text-align: right">3,9°</td>
+            <td class="n" style="text-align: right">4,4°</td>
+            <td class="n" style="text-align: right">2,2°</td>
+            <td class="n" style="text-align: right">0,2 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Ariel</th>
+            <td>Urano</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,5°</td>
+            <td class="n" style="text-align: right">0,1 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Umbriel</th>
+            <td>Urano</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,0°</td>
+            <td class="n" style="text-align: right">0,3 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Titânia</th>
+            <td>Urano</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,0°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,4°</td>
+            <td class="n" style="text-align: right">0,2 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Oberon</th>
+            <td>Urano</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,1°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">0,1 %</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Tritão</th>
+            <td>Netuno</td>
+            <td class="n" style="text-align: right">3,0°</td>
+            <td class="n" style="text-align: right">0,2°</td>
+            <td class="n" style="text-align: right">1,1°</td>
+            <td class="n" style="text-align: right">3,6°</td>
+            <td class="n" style="text-align: right">0,0 %</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lab" style="margin: 0; max-width: 120ch">Cada lua é uma elipse fixa: semieixo do JPL SSD, plano, excentricidade e fase tirados de vetores do Horizons em 1 jan 2027, e movimento médio corrigido contra o Horizons até 2037. A Lua mantém os elementos médios do JPL com a precessão do nodo e do perigeu. Nenhuma das quatro datas da tabela entrou no ajuste. Mimas chega a 54° porque sua longitude oscila dezenas de graus na ressonância com Tétis, o que uma elipse fixa não descreve. As luas servem ao mapa; não entram na gravidade do problema. Para repetir a medida: <span class="n">node ui/tools/check-moons.cjs</span>.</p>
   </div>
 </section>
   </div>

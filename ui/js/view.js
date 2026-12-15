@@ -3,10 +3,11 @@
  *
  * Template syntax, in plain HTML:
  *   {{path}}                       in text nodes
- *   data-bind-<attr>="a {{path}}"  sets <attr> from the template string (disabled: "true" or "false")
+ *   data-bind-<attr>="a {{path}}"  sets <attr> from the template string (disabled, checked: "true" or "false")
  *   data-on-<event>="path"         calls the function at `path` with the event
  *   <j-if data-test="path">        shown only when the value is truthy
  *   <j-for data-list="path" data-as="item">  repeats its children per item
+ *   <g data-for="path" data-as="item">       the same on any element; use it inside <svg> and <select>
  *
  * A view is an object with renderVals() returning the values the template
  * reads, and setState(patch) to change its state and redraw.
@@ -42,8 +43,11 @@
     }
     if (node.nodeType !== 1 && node.nodeType !== 11) return updaters;
 
-    if (node.nodeType === 1 && node.tagName === 'J-FOR') {
-      var listPath = node.getAttribute('data-list'), as = node.getAttribute('data-as');
+    var isFor = node.nodeType === 1 && node.tagName === 'J-FOR';
+    var listPath = node.nodeType === 1 ? node.getAttribute(isFor ? 'data-list' : 'data-for') : null;
+    if (listPath) {
+      // Runs before the element's own bindings, so a <select> has its options when its value is set.
+      var as = node.getAttribute('data-as');
       var template = document.createDocumentFragment(), items = [];
       while (node.firstChild) template.appendChild(node.firstChild);
       updaters.push(function (scope) {
@@ -64,7 +68,7 @@
           it.updaters.forEach(function (u) { u(child); });
         });
       });
-      return updaters;
+      if (isFor) return updaters;
     }
 
     if (node.nodeType === 1) {
@@ -83,7 +87,7 @@
             if (next === last) return;
             last = next;
             if (name === 'value') node.value = next;
-            else if (name === 'disabled') node.disabled = next === 'true';
+            else if (name === 'disabled' || name === 'checked') node[name] = next === 'true';
             else node.setAttribute(name, next);
           });
         } else if (attr.name.indexOf('data-on-') === 0) {
@@ -95,6 +99,7 @@
         }
       });
     }
+    if (listPath) return updaters; // the children were taken as the template
     Array.prototype.slice.call(node.childNodes).forEach(function (child) {
       updaters.push.apply(updaters, compile(child, ctx));
     });

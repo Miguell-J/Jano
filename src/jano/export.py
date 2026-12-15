@@ -62,6 +62,7 @@ def main(argv=None):
                  "warm" if m["warm_start"] else "cold"))
         r["samples"] = {k: _round(v, DIGITS[k]) for k, v in r["samples"].items()}
         r["switch_times_s"] = _round(r["switch_times_s"], 1)
+        r["problem"]["ephemeris"] = source
         results.append(r)
     results.sort(key=lambda r: r["problem"]["tof_s"])
     if not results:

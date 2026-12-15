@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/jano.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%230D0A08'/%3E%3Cpath d='M12 4a10 10 0 0 0 0 20z' fill='%234AA3DF'/%3E%3Cpath d='M16 4a10 10 0 0 1 0 20z' fill='none' stroke='%23E8872B' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app" data-app data-cloak>
@@ -51,8 +52,11 @@
         <select id="sel-c" class="inp" data-bind-value="{{capVal}}" data-bind-disabled="{{capOff}}" data-on-input="setCap"><option value="1">Entrar em órbita</option><option value="0">Sobrevoo</option></select></div>
       <div class="fld" style="flex: 1 1 160px"><label for="in-date" class="sec">Partida</label>
         <input id="in-date" class="inp n" type="date" min="1950-01-01" max="2049-12-31" data-bind-value="{{dateIso}}" data-on-input="setDate"></div>
-      <div class="fld" style="flex: 3 1 260px"><label for="in-tof" class="sec" style="display: flex; justify-content: space-between; gap: 12px"><span>Duração do voo</span><span class="n" style="color: #F2A455; letter-spacing: 0">{{tofLabel}} dias</span></label>
-        <input id="in-tof" type="range" data-bind-min="{{tofMin}}" data-bind-max="{{tofMax}}" data-bind-step="{{tofStep}}" data-bind-value="{{tof}}" data-on-input="setTof" style="min-height: 44px"></div>
+      <div class="fld" style="flex: 3 1 300px"><label for="in-tof" class="sec">Duração do voo, dias</label>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <input id="in-tof" type="range" data-bind-min="{{tofMin}}" data-bind-max="{{tofMax}}" data-bind-step="{{tofStep}}" data-bind-value="{{tof}}" data-on-input="setTof" style="min-height: 44px; flex: 1">
+          <input class="inp n" type="number" min="10" max="20000" step="1" aria-label="Duração do voo em dias" data-bind-value="{{tofNum}}" data-on-change="setTofNum" style="width: 92px; text-align: right">
+        </div></div>
       <button type="button" class="btn" data-on-click="best" style="border-color: #E8872B; background: rgba(232,135,43,.16); font-weight: 600">Buscar melhor janela</button>
     </div>
     <div role="group" aria-label="Método" style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -62,6 +66,37 @@
       <button type="button" class="met" style="flex: 1 1 210px" disabled>HJB reduzido<span class="tag">etapa 4</span></button>
       <button type="button" class="met" style="flex: 1 1 210px" disabled>Valor neural, RL e MPC<span class="tag">etapa 5</span></button>
     </div>
+    <j-if data-test="modePmp">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(232,220,200,.12)">
+      <div class="fld" style="flex: 3 1 380px"><label for="sel-sol" class="sec">Solução exibida</label>
+        <select id="sel-sol" class="inp" data-for="sols" data-as="q" data-bind-value="{{solVal}}" data-bind-disabled="{{solOff}}" data-on-input="pickSol"><option data-bind-value="{{q.i}}">{{q.label}}</option></select></div>
+      <div class="fld" style="flex: 1 1 230px"><label for="sel-src" class="sec">Efemérides do problema</label>
+        <select id="sel-src" class="inp" data-bind-value="{{src}}" data-bind-disabled="{{vehOff}}" data-on-input="setSrc"><option value="elements">Elementos do JPL, embarcados</option><option value="horizons">JPL Horizons, pela rede</option></select></div>
+      <button type="button" class="btn" data-on-click="solve" data-bind-disabled="{{solveOff}}" style="border-color: #E8872B; background: rgba(232,135,43,.16); font-weight: 600">{{solveLabel}}</button>
+      <j-if data-test="running"><button type="button" class="btn" data-on-click="cancel">Cancelar</button></j-if>
+      <p class="lab" role="status" data-bind-style="{{solveNoteStyle}}">{{solveNote}}</p>
+      <j-if data-test="running">
+      <div aria-hidden="true" style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 10px 12px; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+        <div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-weight: 600">{{stageText}}</span>
+          <span class="n lab" style="min-height: 20px">{{statText}}</span>
+        </div>
+        <div style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <span class="sec">Homotopia, ε de 1 (energia) até 0 (combustível)</span>
+          <div style="display: flex; gap: 3px"><j-for data-list="ladder" data-as="q"><span data-bind-style="{{q.style}}" data-bind-title="ε = {{q.label}}"></span></j-for></div>
+          <div class="n lab" style="display: flex; gap: 3px; font-size: 11px"><j-for data-list="ladder" data-as="q"><span style="flex: 1 1 0; text-align: center; overflow: hidden">{{q.label}}</span></j-for></div>
+        </div>
+        <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <span class="sec">Motor neste tiro, da partida à chegada</span>
+          <svg viewBox="0 0 320 40" preserveAspectRatio="none" style="display: block; width: 100%; height: 40px">
+            <path d="M2 38H318M2 6H318" fill="none" stroke="#E8DCC8" stroke-opacity="0.18" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path data-bind-d="{{thrSpark}}" fill="none" stroke="#E8872B" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+      </div>
+      </j-if>
+    </div>
+    </j-if>
   </div>
 </section>
 
@@ -90,36 +125,28 @@
 
 <main style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
 
-  <section class="g" aria-labelledby="h-veh" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column">
+  <section class="g" aria-labelledby="h-veh" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column">
     <div class="ph"><h2 id="h-veh" class="pt">Veículo e corpos</h2><span class="tag">JPL SSD</span></div>
     <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 16px">
       <div>
         <h3 class="sec">Veículo</h3>
-        <div class="kv"><span>Massa inicial</span><b>{{m0Label}}<span class="u"> kg</span></b></div>
-        <j-if data-test="isPmp">
-        <div class="kv"><span>Massa seca</span><b>{{dryLabel}}<span class="u"> kg</span></b></div>
-        <div class="kv"><span>Impulso específico</span><b>{{ispLabel}}<span class="u"> s</span></b></div>
-        <div class="kv"><span>Empuxo máximo</span><b>{{FLabel}}<span class="u"> N</span></b></div>
-        <div class="kv"><span>Arcos de empuxo</span><b>{{arcsLabel}}</b></div>
-        <div class="kv"><span>Tempo de empuxo</span><b>{{burnLabel}}</b></div>
-        <p class="lab" style="margin: 8px 0 0">Veículo do resultado em Python: propulsão elétrica. Para mudá-lo, rode de novo <span class="n">python -m jano.export</span>.</p>
-        </j-if>
-        <j-if data-test="isLam">
-        <div style="padding: 8px 0 0">
-          <label for="in-dry" style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="color: #A89880">Massa seca</span><b class="n" style="font-weight: 500; color: #F2A455">{{dryLabel}}<span class="u"> kg</span></b></label>
-          <input id="in-dry" type="range" min="50" max="500" step="10" data-bind-value="{{dry}}" data-on-input="setDry">
-        </div>
-        <div style="padding: 4px 0 0">
-          <label for="in-isp" style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="color: #A89880">Impulso específico</span><b class="n" style="font-weight: 500; color: #F2A455">{{ispLabel}}<span class="u"> s</span></b></label>
-          <input id="in-isp" type="range" min="280" max="470" step="10" data-bind-value="{{isp}}" data-on-input="setIsp">
-        </div>
-        <div style="padding: 4px 0 0">
-          <label for="in-f" style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="color: #A89880">Empuxo máximo</span><b class="n" style="font-weight: 500; color: #F2A455">{{FLabel}}<span class="u"> N</span></b></label>
-          <input id="in-f" type="range" min="100" max="2000" step="100" data-bind-value="{{F}}" data-on-input="setF">
-        </div>
+        <label class="nf" for="in-m0"><span>Massa inicial</span><input id="in-m0" class="inp n" type="number" step="any" data-bind-value="{{vm0}}" data-on-change="setM0" data-bind-disabled="{{vehOff}}"><span class="u">kg</span></label>
+        <label class="nf" for="in-dry"><span>Massa seca</span><input id="in-dry" class="inp n" type="number" step="any" data-bind-value="{{vdry}}" data-on-change="setDry" data-bind-disabled="{{vehOff}}"><span class="u">kg</span></label>
+        <label class="nf" for="in-isp"><span>Impulso específico</span><input id="in-isp" class="inp n" type="number" step="any" data-bind-value="{{visp}}" data-on-change="setIsp" data-bind-disabled="{{vehOff}}"><span class="u">s</span></label>
+        <label class="nf" for="in-f"><span>Empuxo máximo</span><input id="in-f" class="inp n" type="number" step="any" data-bind-value="{{vF}}" data-on-change="setF" data-bind-disabled="{{vehOff}}"><span class="u">N</span></label>
+        <j-if data-test="modeLam">
+        <label class="nf" for="in-h1"><span>Altitude da órbita de partida</span><input id="in-h1" class="inp n" type="number" step="any" data-bind-value="{{h1}}" data-on-change="setH1"><span class="u">km</span></label>
+        <label class="nf" for="in-h2"><span>Altitude da órbita de chegada</span><input id="in-h2" class="inp n" type="number" step="any" data-bind-value="{{h2}}" data-on-change="setH2"><span class="u">km</span></label>
         <div class="kv"><span>Queima de partida</span><b>{{tb1}}</b></div>
         <div class="kv"><span>Queima de chegada</span><b>{{tb2}}</b></div>
         </j-if>
+        <div class="kv"><span>Aceleração inicial</span><b>{{accel}}<span class="u"> mm/s²</span></b></div>
+        <div class="kv"><span>Massa inicial por massa seca</span><b>{{ratio}}</b></div>
+        <j-if data-test="isPmp">
+        <div class="kv"><span>Arcos de empuxo</span><b>{{arcsLabel}}</b></div>
+        <div class="kv"><span>Tempo de empuxo</span><b>{{burnLabel}}</b></div>
+        </j-if>
+        <p class="lab" style="margin: 8px 0 0">{{vehNote}}</p>
       </div>
       <div>
         <h3 class="sec" style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border: 2px solid #4AA3DF; border-radius: 50%"></span>{{oN}}, origem</h3>
@@ -128,6 +155,7 @@
         <div class="kv"><span>Semieixo maior</span><b>{{oA}}<span class="u"> UA</span></b></div>
         <div class="kv"><span>Excentricidade</span><b>{{oE}}</b></div>
         <div class="kv"><span>Período orbital</span><b>{{oP}}</b></div>
+        <div class="kv"><span>Esfera de influência</span><b>{{oSoi}}</b></div>
       </div>
       <div>
         <h3 class="sec" style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border: 2px solid #D9BE8E; border-radius: 50%"></span>{{dN}}, destino</h3>
@@ -136,57 +164,119 @@
         <div class="kv"><span>Semieixo maior</span><b>{{dA}}<span class="u"> UA</span></b></div>
         <div class="kv"><span>Excentricidade</span><b>{{dE}}</b></div>
         <div class="kv"><span>Período orbital</span><b>{{dP}}</b></div>
+        <div class="kv"><span>Esfera de influência</span><b>{{dSoi}}</b></div>
       </div>
     </div>
   </section>
 
   <section class="g" aria-labelledby="h-plot" style="flex: 6 1 480px; min-width: 0; display: flex; flex-direction: column">
     <div class="ph">
-      <h2 id="h-plot" class="pt">Sistema solar, plano da eclíptica</h2>
+      <h2 id="h-plot" class="pt">{{mapTitle}}</h2>
       <div class="lab" style="display: flex; flex-wrap: wrap; gap: 6px 18px">
         <span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 2px; background: #4AA3DF"></span>integrado</span>
         <span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 0; border-top: 2px dotted #D9BE8E"></span>restante</span>
         <span style="display: flex; align-items: center; gap: 7px"><span data-bind-style="{{legSw}}"></span>{{legImp}}</span>
       </div>
     </div>
-    <div style="padding: 12px 16px 16px; display: flex; flex: 1">
-      <svg viewBox="0 0 600 600" role="img" aria-label="Órbitas dos planetas em torno do Sol, posições na data do cursor e arco de transferência" style="display: block; width: 100%; height: auto; margin: auto 0">
-        <defs><filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <div class="tb" style="padding: 12px 16px 0">
+      <div class="fld" style="flex: 0 1 170px"><label for="sel-cam" class="sec">Centro da vista</label>
+        <select id="sel-cam" class="inp" data-bind-value="{{cam}}" data-on-input="setCam"><option value="sun">Sol</option><option value="craft">Nave</option><option value="0">Mercúrio</option><option value="1">Vênus</option><option value="2">Terra</option><option value="3">Marte</option><option value="4">Júpiter</option><option value="5">Saturno</option><option value="6">Urano</option><option value="7">Netuno</option></select></div>
+      <div role="group" aria-label="Zoom" style="display: flex; align-items: center; gap: 6px">
+        <button type="button" class="btn sq" aria-label="Afastar" data-on-click="zoomOut">−</button>
+        <button type="button" class="btn sq" aria-label="Aproximar" data-on-click="zoomIn">+</button>
+        <button type="button" class="btn" data-on-click="zoomFit" data-bind-disabled="{{fitOff}}">Ajustar</button>
+        <span class="lab n" style="white-space: nowrap">{{fov}}</span>
+      </div>
+      <div role="group" aria-label="Camadas do mapa" style="display: flex; flex-wrap: wrap; gap: 0 16px; margin-left: auto">
+        <label class="chk"><input type="checkbox" data-bind-checked="{{moonsOn}}" data-on-change="setMoons">Luas</label>
+        <label class="chk"><input type="checkbox" data-bind-checked="{{labelsOn}}" data-on-change="setLabels">Rótulos</label>
+        <label class="chk"><input type="checkbox" data-bind-checked="{{soiOn}}" data-on-change="setSoi">Esferas de influência</label>
+        <label class="chk"><input type="checkbox" data-bind-checked="{{vecOn}}" data-on-change="setVec">Vetores</label>
+      </div>
+    </div>
+    <div style="padding: 8px 16px 0; display: flex; flex: 1">
+      <svg viewBox="0 0 600 600" role="img" data-bind-aria-label="{{mapAria}}" data-on-wheel="wheel" style="display: block; width: 100%; height: auto; margin: auto 0">
+        <defs>
+          <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+          <clipPath id="fr"><circle cx="300" cy="300" r="285.7"/></clipPath>
+        </defs>
         <path data-bind-d="{{spokes}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.06" stroke-width="1"/>
         <circle cx="300" cy="300" r="285.7" fill="none" stroke="#E8DCC8" stroke-opacity="0.22" stroke-width="1"/>
         <path data-bind-d="{{bezel}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.4" stroke-width="1"/>
+        <g clip-path="url(#fr)">
+          <path data-bind-d="{{others}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.22" stroke-width="1"/>
+          <path data-bind-d="{{oOrbit}}" fill="none" stroke="#4AA3DF" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="6 5"/>
+          <path data-bind-d="{{dOrbit}}" fill="none" stroke="#D9BE8E" stroke-opacity="0.8" stroke-width="1" stroke-dasharray="6 5"/>
+          <path data-bind-d="{{moonRings}}" fill="none" stroke="#D9BE8E" stroke-opacity="0.42" stroke-width="1"/>
+          <g data-for="sois" data-as="q"><circle data-bind-cx="{{q.cx}}" data-bind-cy="{{q.cy}}" data-bind-r="{{q.r}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 5"/><text data-bind-x="{{q.lx}}" data-bind-y="{{q.ly}}" text-anchor="middle" style="paint-order: stroke; stroke: #15100C; stroke-width: 4px">{{q.t}}</text></g>
+          <g data-bind-transform="{{sunTr}}" data-bind-display="{{sunShow}}"><circle data-bind-r="{{sunGlow}}" fill="#F2A455" opacity="0.6" filter="url(#gl)"/><circle data-bind-r="{{sunR}}" fill="#FFD9A0"/></g>
+          <path data-bind-d="{{dots}}" fill="#A89880"/>
+          <g data-bind-opacity="{{arcOp}}">
+            <path data-bind-d="{{burnMap}}" fill="none" stroke="#E8872B" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round"/>
+            <path data-bind-d="{{future}}" fill="none" stroke="#D9BE8E" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+            <path data-bind-d="{{past}}" fill="none" stroke="#4AA3DF" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+          <g data-bind-display="{{shotShow}}">
+            <path data-bind-d="{{ghostPath}}" fill="none" stroke="#F2A455" stroke-opacity="0.25" stroke-width="1"/>
+            <path class="shot" data-bind-d="{{shotPath}}" fill="none" stroke="#F2A455" stroke-width="1.8" stroke-linejoin="round"/>
+            <path data-bind-d="{{missPath}}" fill="none" stroke="#F0806A" stroke-width="1.2" stroke-dasharray="2 3"/>
+            <g data-bind-transform="{{aimTr}}"><circle r="7" fill="none" stroke="#FFF4E1" stroke-width="1.4"/><path d="M-12 0h8M4 0h8M0 -12v8M0 4v8" stroke="#FFF4E1" stroke-width="1.2"/></g>
+            <text data-bind-x="{{aimX}}" data-bind-y="{{aimY}}" style="fill: #FFF4E1; paint-order: stroke; stroke: #15100C; stroke-width: 4px">{{aimText}}</text>
+          </g>
+          <path d="M0 -7l7 7l-7 7l-7 -7z" data-bind-transform="{{e1.p}}" data-bind-display="{{e1.show}}" fill="#E8872B" stroke="#140D07" stroke-width="1"/>
+          <path d="M0 -7l7 7l-7 7l-7 -7z" data-bind-transform="{{e2.p}}" data-bind-display="{{e2.show}}" fill="#E8872B" stroke="#140D07" stroke-width="1"/>
+          <g data-bind-transform="{{oP2}}" data-bind-display="{{oShow}}"><circle data-bind-r="{{oHalo}}" fill="none" stroke="#4AA3DF" stroke-width="1.6"/><circle data-bind-r="{{oDisc}}" fill="#4AA3DF"/></g>
+          <g data-bind-transform="{{dP2}}" data-bind-display="{{dShow}}"><circle data-bind-r="{{dHalo}}" fill="none" stroke="#D9BE8E" stroke-width="1.6"/><circle data-bind-r="{{dDisc}}" fill="#D9BE8E"/></g>
+          <g data-for="moonDots" data-as="q"><circle data-bind-cx="{{q.cx}}" data-bind-cy="{{q.cy}}" data-bind-r="{{q.r}}" fill="#E8DCC8" stroke="#15100C" stroke-width="0.8"/></g>
+          <g data-for="labs" data-as="q" style="paint-order: stroke; stroke: #15100C; stroke-width: 4px"><text data-bind-x="{{q.x}}" data-bind-y="{{q.y}}" data-bind-style="fill: {{q.fill}}">{{q.t}}</text></g>
+          <g style="paint-order: stroke; stroke: #15100C; stroke-width: 4px">
+            <text data-bind-x="{{e1.x}}" data-bind-y="{{e1.y}}" data-bind-text-anchor="{{e1.a}}" style="fill: #F2A455">{{e1.t}}</text>
+            <text data-bind-x="{{e2.x}}" data-bind-y="{{e2.y}}" data-bind-text-anchor="{{e2.a}}" style="fill: #F2A455">{{e2.t}}</text>
+          </g>
+          <g data-bind-display="{{craftShow}}">
+            <line data-bind-x1="{{sx}}" data-bind-y1="{{sy}}" data-bind-x2="{{vx}}" data-bind-y2="{{vy}}" data-bind-opacity="{{velOp}}" stroke="#FFF4E1" stroke-width="1.4"/>
+            <line data-bind-x1="{{sx}}" data-bind-y1="{{sy}}" data-bind-x2="{{tx}}" data-bind-y2="{{ty}}" data-bind-opacity="{{thrOp}}" stroke="#E8872B" stroke-width="3"/>
+            <g data-bind-transform="{{craft}}">
+              <circle r="9" fill="#0D0A08" fill-opacity="0.6" stroke="#FFF4E1" stroke-width="1.4"/>
+              <path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="#FFF4E1" stroke-width="1.4"/>
+              <circle r="2.2" fill="#FFF4E1"/>
+            </g>
+          </g>
+          <g data-bind-transform="{{sunDirTr}}" data-bind-display="{{sunDirShow}}">
+            <circle r="4.5" fill="#FFD9A0"/><circle r="8" fill="none" stroke="#F2A455" stroke-width="1"/>
+            <text data-bind-x="{{sunDirDx}}" y="4" data-bind-text-anchor="{{sunDirAnchor}}" style="fill: #F2A455; paint-order: stroke; stroke: #15100C; stroke-width: 4px">{{sunDirText}}</text>
+          </g>
+        </g>
         <text x="578" y="296" text-anchor="end" style="paint-order: stroke; stroke: #15100C; stroke-width: 5px">0°</text>
         <text x="306" y="26" style="paint-order: stroke; stroke: #15100C; stroke-width: 5px">90°</text>
-        <path data-bind-d="{{others}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.22" stroke-width="1"/>
-        <path data-bind-d="{{oOrbit}}" fill="none" stroke="#4AA3DF" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="6 5"/>
-        <path data-bind-d="{{dOrbit}}" fill="none" stroke="#D9BE8E" stroke-opacity="0.8" stroke-width="1" stroke-dasharray="6 5"/>
-        <circle cx="300" cy="300" r="12" fill="#F2A455" opacity="0.6" filter="url(#gl)"/>
-        <circle cx="300" cy="300" r="5" fill="#FFD9A0"/>
-        <path data-bind-d="{{dots}}" fill="#A89880"/>
-        <path data-bind-d="{{burnMap}}" fill="none" stroke="#E8872B" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round"/>
-        <path data-bind-d="{{future}}" fill="none" stroke="#D9BE8E" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
-        <path data-bind-d="{{past}}" fill="none" stroke="#4AA3DF" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M0 -7l7 7l-7 7l-7 -7z" data-bind-transform="{{e1.p}}" data-bind-display="{{impShow}}" fill="#E8872B" stroke="#140D07" stroke-width="1"/>
-        <path d="M0 -7l7 7l-7 7l-7 -7z" data-bind-transform="{{e2.p}}" data-bind-display="{{impShow}}" fill="#E8872B" stroke="#140D07" stroke-width="1"/>
-        <g data-bind-transform="{{oP2}}"><circle r="8" fill="none" stroke="#4AA3DF" stroke-width="1.6"/><circle r="3.2" fill="#4AA3DF"/></g>
-        <g data-bind-transform="{{dP2}}"><circle r="8" fill="none" stroke="#D9BE8E" stroke-width="1.6"/><circle r="3.2" fill="#D9BE8E"/></g>
-        <g style="paint-order: stroke; stroke: #15100C; stroke-width: 4px">
-          <text data-bind-x="{{L0.x}}" data-bind-y="{{L0.y}}">{{L0.t}}</text><text data-bind-x="{{L1.x}}" data-bind-y="{{L1.y}}">{{L1.t}}</text><text data-bind-x="{{L2.x}}" data-bind-y="{{L2.y}}">{{L2.t}}</text><text data-bind-x="{{L3.x}}" data-bind-y="{{L3.y}}">{{L3.t}}</text>
-          <text data-bind-x="{{L4.x}}" data-bind-y="{{L4.y}}">{{L4.t}}</text><text data-bind-x="{{L5.x}}" data-bind-y="{{L5.y}}">{{L5.t}}</text><text data-bind-x="{{L6.x}}" data-bind-y="{{L6.y}}">{{L6.t}}</text><text data-bind-x="{{L7.x}}" data-bind-y="{{L7.y}}">{{L7.t}}</text>
-          <text data-bind-x="{{e1.x}}" data-bind-y="{{e1.y}}" data-bind-text-anchor="{{e1.a}}" style="fill: #F2A455">{{e1.t}}</text>
-          <text data-bind-x="{{e2.x}}" data-bind-y="{{e2.y}}" data-bind-text-anchor="{{e2.a}}" style="fill: #F2A455">{{e2.t}}</text>
-        </g>
-        <line data-bind-x1="{{sx}}" data-bind-y1="{{sy}}" data-bind-x2="{{vx}}" data-bind-y2="{{vy}}" stroke="#FFF4E1" stroke-width="1.4"/>
-        <line data-bind-x1="{{sx}}" data-bind-y1="{{sy}}" data-bind-x2="{{tx}}" data-bind-y2="{{ty}}" data-bind-opacity="{{thrOp}}" stroke="#E8872B" stroke-width="3"/>
-        <g data-bind-transform="{{craft}}">
-          <circle r="9" fill="#0D0A08" fill-opacity="0.6" stroke="#FFF4E1" stroke-width="1.4"/>
-          <path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="#FFF4E1" stroke-width="1.4"/>
-          <circle r="2.2" fill="#FFF4E1"/>
-        </g>
         <path data-bind-d="{{barPath}}" fill="none" stroke="#E8DCC8" stroke-opacity="0.7" stroke-width="1"/>
         <text x="16" y="576">{{barLabel}}</text>
       </svg>
     </div>
+    <div class="tb" style="padding: 8px 16px 14px; align-items: center">
+      <button type="button" class="btn" data-on-click="togglePlay" data-bind-aria-pressed="{{playPressed}}" style="min-width: 116px; border-color: #E8872B; background: rgba(232,135,43,.16); font-weight: 600">{{playLabel}}</button>
+      <div role="group" aria-label="Velocidade da animação" style="display: flex; align-items: center; gap: 6px">
+        <button type="button" class="btn sq" aria-label="Mais lento" data-on-click="slower" data-bind-disabled="{{slowOff}}">−</button>
+        <span class="n" style="min-width: 100px; text-align: center">{{rateLabel}}</span>
+        <button type="button" class="btn sq" aria-label="Mais rápido" data-on-click="faster" data-bind-disabled="{{fastOff}}">+</button>
+      </div>
+      <span class="lab">{{rateNote}}</span>
+      <label class="chk"><input type="checkbox" data-bind-checked="{{loopOn}}" data-on-change="setLoop">Repetir</label>
+      <span class="n" style="margin-left: auto; white-space: nowrap">{{dateLabel}}<span class="lab">, {{tplus}}</span></span>
+    </div>
+    <j-if data-test="hasMoons">
+    <div style="padding: 12px 16px 14px; border-top: 1px solid rgba(232,220,200,.12)">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px">
+        <h3 class="sec">{{moonTitle}}</h3>
+        <button type="button" class="btn" data-on-click="seeMoons" data-bind-disabled="{{moonCamOff}}">Centrar o mapa {{moonPlanet}}</button>
+      </div>
+      <div style="overflow-x: auto"><div style="min-width: 560px">
+        <div class="mg sec"><span>Lua</span><span>Semieixo, km</span><span>Período, dias</span><span>Raio médio, km</span><span>GM, km³/s²</span><span>Até a nave</span></div>
+        <j-for data-list="moonRows" data-as="q"><div class="mg"><span>{{q.nome}}</span><b>{{q.a}}</b><b>{{q.per}}</b><b>{{q.R}}</b><b>{{q.gm}}</b><b>{{q.d}}</b></div></j-for>
+      </div></div>
+      <p class="lab" style="margin: 8px 0 0">Tamanho das órbitas, GM e raios: JPL SSD. Plano e fase: ajuste a vetores do JPL Horizons, com o erro medido na página Validação. As luas não entram na gravidade do problema.</p>
+    </div>
+    </j-if>
   </section>
 
   <section class="g" aria-labelledby="h-now" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column">
@@ -245,6 +335,8 @@
       <button type="button" class="btn" data-on-click="go0">Partida</button>
       <button type="button" class="btn" data-on-click="go5">Meio do cruzeiro</button>
       <button type="button" class="btn" data-on-click="goT">Chegada</button>
+      <button type="button" class="btn" data-on-click="saveCsv">Exportar CSV</button>
+      <button type="button" class="btn" data-on-click="saveJson" data-bind-disabled="{{jsonOff}}">Exportar JSON</button>
     </div>
   </div>
   <div style="padding: 12px 16px 14px">
@@ -290,11 +382,12 @@
 </section>
   </div>
   <footer class="g lab app-status">
-    <span class="sb">Efemérides: elementos keplerianos do JPL, 1800 a 2050</span>
+    <span class="sb">Planetas: elementos keplerianos do JPL, 1800 a 2050</span>
+    <span class="sb">Luas: JPL SSD e Horizons</span>
     <span class="sb">GM e raios: JPL DE440 e SSD</span>
     <span class="sb">{{sbMethod}}</span>
     <span class="sb">{{sbInteg}}</span>
-    <span class="sb">Dados embarcados; Horizons e SPICE ao vivo na etapa 2</span>
+    <span class="sb">{{sbSolver}}</span>
   </footer>
 </div>
 <script src="js/view.js"></script>

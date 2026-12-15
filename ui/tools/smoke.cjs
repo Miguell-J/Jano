@@ -47,6 +47,25 @@ for (let o = 0; o < 8; o++) for (let d = 0; d < 8; d++) {
 }
 check('All ' + pairs + ' planet pairs solve', solved === pairs, solved + ' solved');
 
+// The reference scales with the initial mass and depends on the parking altitudes.
+{
+  const w = core.bestWindow(2, 3, core.jdOf('2026-12-15'), true), veh = { cap: true, isp: 450, dry: 200, F: 400 };
+  const a = core.mission(2, 3, w.jd, w.tof, Object.assign({ m0: 1000 }, veh)), b = core.mission(2, 3, w.jd, w.tof, Object.assign({ m0: 2500 }, veh));
+  check('Propellant scales with the initial mass', Math.abs(b.fuel / a.fuel - 2.5) < 1e-9 && Math.abs(b.L.dv - a.L.dv) < 1e-12, a.fuel.toFixed(1) + ' kg at 1000 kg, ' + b.fuel.toFixed(1) + ' kg at 2500 kg');
+  const hi = core.leg(2, 3, w.jd, w.tof, true, 35786, 300);
+  check('A higher departure orbit changes the departure impulse', Math.abs(hi.dv1 - a.L.dv1) > 0.5, a.L.dv1.toFixed(2) + ' km/s from 300 km, ' + hi.dv1.toFixed(2) + ' km/s from 35786 km');
+}
+
+// Moons: 20 of them, each on an orbit of the size in the JPL table and with the period the fit found.
+{
+  const moons = core.moons(), jd = core.jdOf('2030-01-01');
+  const sizes = moons.every((m) => { const r = Math.hypot.apply(null, core.satPos(m, jd)); return r > m.a * (1 - m.e) * 0.999999 && r < m.a * (1 + m.e) * 1.000001; });
+  check('Moons: ' + moons.length + ' with positions inside their orbits', moons.length === 20 && sizes);
+  const m = moons[0], p0 = core.satPos(m, jd), p1 = core.satPos(m, jd + m.per);
+  check('The Moon returns after one sidereal period', Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) < 0.02 * m.a, m.per.toFixed(4) + ' d');
+  check('Sphere of influence of the Earth', Math.abs(core.soi(2, jd) - 924650) < 2000, Math.round(core.soi(2, jd)) + ' km');
+}
+
 // Views render without a DOM.
 const t = new Transferencia().renderVals();
 check('Transferência renders', typeof t.dvTot === 'string' && t.ticks.length > 1, t.ctx);
@@ -69,6 +88,24 @@ if (res.length) {
   check('Every result reports its independent terminal error', res.every((r) => r.metrics.terminal_error_m < 1000), 'largest ' + Math.max.apply(null, res.map((r) => r.metrics.terminal_error_m)).toFixed(1) + ' m');
   view.renderVals().setD({ target: { value: '4' } });
   check('Leaving the solved pair returns to Lambert', view.renderVals().isLam === true);
+  // The map: every camera draws, and the moons appear when the view is on their planet.
+  const cams = new Transferencia();
+  let drawn = 0;
+  ['sun', 'craft', '0', '1', '2', '3', '4', '5', '6', '7'].forEach((cam) => { cams.renderVals().setCam({ target: { value: cam } }); const q = cams.renderVals(), arc = q.past.length + q.future.length > 20; if ((arc || /^\d$/.test(cam)) && !/NaN|Infinity/.test(q.past + q.future + q.others + q.oOrbit + q.dOrbit + q.moonRings + q.sunTr + q.craft)) drawn++; });
+  check('All 10 map centers draw finite paths, with the arc in the Sun and spacecraft views', drawn === 10, drawn + ' of 10');
+  cams.renderVals().setCam({ target: { value: '5' } });
+  const sat = cams.renderVals();
+  check('Centered on Saturn, its seven moons are drawn', sat.moonDots.length === 7 && sat.moonRows.length === 7, sat.fov);
+  cams.renderVals().zoomIn();
+  check('Zoom narrows the field', cams.renderVals().fov !== sat.fov, sat.fov + ' to ' + cams.renderVals().fov);
+  // The cursor between two samples lies on the Hermite arc, far closer to the truth than a straight chord.
+  const fine = new Transferencia(); fine.renderVals().pickPmp();
+  fine.setState({ k: 333.3 }); const mid = fine.renderVals();
+  check('State between samples is finite', !/NaN/.test(mid.rAU + mid.vKms + mid.mKg), mid.rAU + ' UA, ' + mid.mKg + ' kg');
+  // The trajectory as a table.
+  const csvView = new Transferencia(); csvView.renderVals().pickPmp();
+  const table = csvView.csv(csvView.cfg(), csvView.flight(csvView.cfg())).trim().split('\n'), head = table.filter((l) => l[0] !== '#')[0].split(',');
+  check('CSV export has a header and one row per sample', head.length === 14 && table[table.length - 1].split(',').length === 14, table.length + ' lines, ' + head.length + ' columns');
 } else console.log('skip Pontryagin checks: ui/data/pontryagin.js has no Earth-Mars results');
 
 if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }

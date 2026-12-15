@@ -54,6 +54,18 @@ j-if, j-for { display: contents; }
 .st{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(232,220,200,.09)}
 .st b{margin-left:auto;font:500 13.5px 'IBM Plex Mono',Consolas,monospace;text-align:right;white-space:nowrap}
 input[type=range]{accent-color:#E8872B;width:100%;min-height:28px;margin:0}
+.btn:disabled,.inp:disabled{opacity:.45;cursor:default}
+.btn:disabled:hover{border-color:rgba(232,220,200,.22);background:rgba(232,220,200,.05)}
+.sq{min-width:44px;padding:0;font:500 17px 'IBM Plex Mono',Consolas,monospace}
+.tb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.chk{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;white-space:nowrap}
+.chk input{width:16px;height:16px;margin:0;accent-color:#E8872B}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 108px 26px;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(232,220,200,.09)}
+.nf>span:first-child{color:#A89880}
+.nf .inp{min-height:36px;padding:0 8px;text-align:right}
+.mg{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.1fr 1fr;gap:0 10px;padding:6px 0;align-items:baseline;border-bottom:1px solid rgba(232,220,200,.09)}
+.mg>:not(:first-child){text-align:right}
+.mg b{font:500 13px 'IBM Plex Mono',Consolas,monospace;white-space:nowrap}
 
 /* Validação */
 .test{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid rgba(232,220,200,.09)}
@@ -65,4 +77,7 @@ input[type=range]{accent-color:#E8872B;width:100%;min-height:28px;margin:0}
 .gr:last-child{border-bottom:0}
 .gr .r{text-align:right}
 .gh{border-bottom:1px solid rgba(232,220,200,.3);font:600 12px 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#A89880}
+/* the shot being tried by the solver: marching dashes while it computes */
+.shot{stroke-dasharray:7 5;animation:march .7s linear infinite}
+@keyframes march{to{stroke-dashoffset:-12}}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

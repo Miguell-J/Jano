@@ -30,12 +30,13 @@ python -m jano.export --origin earth --target mars --departure 2028-11-23 --tof 
 solves those flight times and writes `ui/data/pontryagin.js`, which the interface reads. Add `--horizons` to take the planet states from JPL Horizons.
 
 ## Interface prototype
-A browser interface lives in [ui/](ui/): pick an origin and a destination among the eight planets, a departure date and a flight time, and inspect the two-impulse Lambert reference transfer over time. Planetary data come from NASA/JPL (approximate Keplerian elements, DE440 GM values, mean radii). For Earth to Mars it also shows the fuel-optimal continuous-thrust transfers computed by this package; the other methods of the roadmap appear as unavailable.
+A browser interface lives in [ui/](ui/): pick an origin and a destination among the eight planets, a departure date, a flight time and a vehicle (initial and dry mass, specific impulse, thrust, parking orbits), and inspect the transfer over time on a map of the solar system with the 20 major moons, a camera that can follow any planet or the spacecraft, and playback at an adjustable speed. Planetary and satellite data come from NASA/JPL (approximate Keplerian elements, DE440 GM values, mean radii, satellite tables, Horizons vectors).
 
-Open `ui/index.html` in a browser, or serve the folder:
+Two methods are available: the two-impulse Lambert reference, computed in the page, and the fuel-optimal continuous-thrust transfers of this package. To solve new problems from the page, with the solver's shots drawn as it works, start the local server:
 ```sh
-python -m http.server 8765 --directory ui
+python -m jano.serve        # then open http://127.0.0.1:8765
 ```
+It uses only the standard library and listens on this machine only. Without it (`ui/index.html` opened from disk, or `python -m http.server 8765 --directory ui`) the page still shows the Lambert reference and the solutions written by `python -m jano.export`.
 
 Checks that need only Node:
 ```sh

@@ -203,13 +203,19 @@ def _residual(z, eps, x0, xf, T, thrust, c):
     return [y[i] - xf[i] for i in range(6)] + [y[13], float(np.dot(z, z)) - 1.0]
 
 
-def _solve_eps(z, eps, args, tol):
+def _solve_eps(z, eps, args, tol, watch=None):
+    fun = _residual
+    if watch is not None:
+        def fun(zz, *a):
+            res = _residual(zz, *a)
+            watch(zz, eps, res)
+            return res
     # "eps" is MINPACK's estimate of the relative noise in the residual; it sets the finite-difference step.
-    sol = root(_residual, z, args=(eps,) + args, method="hybr", tol=1e-13, options={"eps": 1e-10, "maxfev": 400})
+    sol = root(fun, z, args=(eps,) + args, method="hybr", tol=1e-13, options={"eps": 1e-10, "maxfev": 400})
     x, err, nfev = sol.x, float(np.max(np.abs(sol.fun))), sol.nfev
     if tol <= err < 1e-4:
         # Close but stuck: Levenberg-Marquardt copes better with a nearly singular Jacobian.
-        lm = root(_residual, x, args=(eps,) + args, method="lm", options={"eps": 1e-5, "xtol": 1e-14, "ftol": 1e-14, "maxiter": 400})
+        lm = root(fun, x, args=(eps,) + args, method="lm", options={"eps": 1e-5, "xtol": 1e-14, "ftol": 1e-14, "maxiter": 400})
         lm_err = float(np.max(np.abs(lm.fun)))
         nfev += lm.nfev
         if lm_err < err:
@@ -311,7 +317,7 @@ class Solution:
         return -p.f_max_n * u * y[10:13] / np.linalg.norm(y[10:13])
 
 
-def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHEDULE, accept_eps=1e-3):
+def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHEDULE, accept_eps=1e-3, progress=None):
     """Solve the transfer by homotopy from the energy problem (eps = 1) to the fuel problem (eps = 0).
 
     `guess` is the converged z of a fuel-optimal neighbour (another flight time, say); it is
@@ -322,18 +328,37 @@ def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHED
     recorded: its propellant exceeds the optimum by at most `Solution.optimality_gap_kg`.
     Raises RuntimeError if no start converges (typically: the flight time is too short for
     the thrust available) or the walk stalls earlier.
+
+    `progress`, if given, is called with a dict after every shot (one integration of the
+    trajectory) and at the end of every root search: stage ("warm", "start" or "homotopy"),
+    attempt (random start number), eps, z (the unknowns of that shot), residual (largest
+    component), residuals (all eight: final position, final velocity, lam_m(T), |z| - 1, in
+    canonical units), shots (count so far), step_done and, when step_done, ok. It only observes.
     """
     start = time.perf_counter()
     x0, xf, T, thrust, c = problem.canonical()
     args = (x0, xf, T, thrust, c)
     history, evaluations = [], 0
+    where = {"stage": "warm", "attempt": 0, "shots": 0}
+
+    def watch(zz, e, res):
+        where["shots"] += 1
+        progress(dict(where, eps=e, z=np.array(zz, dtype=float), residual=float(np.max(np.abs(res))),
+                      residuals=[float(v) for v in res], step_done=False))
+
+    def search(z0, e):
+        out = _solve_eps(z0, e, args, tol, watch if progress else None)
+        if progress:
+            progress(dict(where, eps=e, z=np.array(out[0], dtype=float), residual=out[1],
+                          residuals=[float(v) for v in _residual(out[0], e, *args)], step_done=True, ok=out[3]))
+        return out
 
     def finish(z, eps, err, warm=False):
         _, segments = flow(z, eps, x0, T, thrust, c, dense=True)
         return Solution(problem, np.array(z), eps, err, evaluations, time.perf_counter() - start, history, warm, segments)
 
     if guess is not None:
-        z, err, nfev, ok = _solve_eps(np.array(guess, dtype=float), 0.0, args, tol)
+        z, err, nfev, ok = search(np.array(guess, dtype=float), 0.0)
         evaluations += nfev
         if ok:
             history.append((0.0, err, nfev))
@@ -341,11 +366,12 @@ def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHED
 
     rng = np.random.default_rng(seed)
     z = None
-    for _ in range(attempts):
+    for attempt in range(attempts):
+        where.update(stage="start", attempt=attempt + 1)
         trial = rng.normal(size=8)
         trial[7] = abs(trial[7])
         trial /= np.linalg.norm(trial)
-        cand, err, nfev, ok = _solve_eps(trial, schedule[0], args, tol)
+        cand, err, nfev, ok = search(trial, schedule[0])
         evaluations += nfev
         if ok:
             z = cand
@@ -355,11 +381,12 @@ def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHED
         raise RuntimeError("no random start converged for the energy problem")
 
     eps = schedule[0]
+    where["stage"] = "homotopy"
     for target in schedule[1:]:
         while eps > target:
             step = eps - target
             for _ in range(5):
-                cand, err, nfev, ok = _solve_eps(z, eps - step, args, tol)
+                cand, err, nfev, ok = search(z, eps - step)
                 evaluations += nfev
                 if ok:
                     z, eps = cand, eps - step
