@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JANO: Validação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/jano.css">
+</head>
+<body>
+<div class="app" data-app data-cloak>
+  <svg class="app-contours" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#E8A45C" stroke-width="1" vector-effect="non-scaling-stroke">
+      <path d="M0 140C220 90 380 170 620 150S1100 60 1440 120" opacity="0.10"/>
+      <path d="M0 230C260 170 420 260 680 240S1140 150 1440 215" opacity="0.10"/>
+      <path d="M0 330C240 280 460 360 720 330S1180 250 1440 320" opacity="0.12"/>
+      <path d="M0 440C280 380 480 470 760 440S1200 360 1440 430" opacity="0.12"/>
+      <path d="M0 550C260 500 520 590 800 550S1220 480 1440 545" opacity="0.14"/>
+      <path d="M0 660C300 600 540 700 840 660S1240 600 1440 655" opacity="0.16"/>
+      <path d="M0 770C280 720 580 810 880 770S1260 720 1440 765" opacity="0.18"/>
+      <path d="M0 860C320 820 600 890 900 860S1280 830 1440 858" opacity="0.2"/>
+    </g>
+  </svg>
+  <header class="g app-bar">
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="#4AA3DF"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="#E8872B" stroke-width="2"/></svg>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.22em">JANO</span>
+    </div>
+    <nav aria-label="Etapas" style="display: flex; flex-wrap: wrap">
+      <a class="tab" href="validacao.html" aria-current="page">Validação</a>
+      <a class="tab" href="index.html">Transferência</a>
+      <a class="tab" href="comparacao.html">Comparação</a>
+    </nav>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px">
+      <span class="lab">Propagação e efemérides</span>
+      <span class="tag" style="color: #F2A455; border-color: rgba(232,135,43,.6)">Demonstração</span>
+    </div>
+  </header>
+  <div class="app-main">
+<main style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+
+  <section class="g" aria-labelledby="h-fig" style="flex: 5 1 520px; min-width: 0; display: flex; flex-direction: column">
+    <div class="ph" style="padding-top: 6px; padding-bottom: 6px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+        <h1 id="h-fig" class="pt">Propagação sem empuxo</h1>
+        <span class="lab">caso de test_circular_orbit, um período de 5.828,5 s</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span id="l-h" class="lab">Passo</span>
+        <div role="group" aria-labelledby="l-h" style="display: flex; border: 1px solid rgba(232,220,200,.22); border-radius: 4px; overflow: hidden">
+          <j-for data-list="steps" data-as="o"><button type="button" data-bind-aria-pressed="{{o.on}}" data-on-click="o.pick" class="n" data-bind-style="font-size: 13px; min-width: 58px; min-height: 44px; padding: 0 10px; border: 0; border-right: 1px solid rgba(232,220,200,.14); cursor: pointer; background: {{o.bg}}; color: {{o.fg}}; font-weight: {{o.w}}">{{o.label}}</button></j-for>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+        <svg viewBox="0 0 760 420" role="img" aria-label="Desvio relativo da energia e erro do raio ao longo de uma volta" style="display: block; width: 100%; min-width: 560px; height: auto">
+          <defs><pattern id="gr" width="53.67" height="35" x="96" y="40" patternUnits="userSpaceOnUse"><path d="M53.67 0H0V35" fill="none" stroke="#E8DCC8" stroke-opacity="0.08" stroke-width="1"/></pattern></defs>
+          <rect x="96" y="40" width="644" height="140" fill="url(#gr)" stroke="#E8DCC8" stroke-opacity="0.18"/>
+          <rect x="96" y="250" width="644" height="140" fill="url(#gr)" stroke="#E8DCC8" stroke-opacity="0.18"/>
+          <text x="96" y="28" style="fill: #E8DCC8; font-weight: 600">Energia específica, desvio relativo</text>
+          <line x1="96" y1="110" x2="740" y2="110" stroke="#E8DCC8" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="88" y="48" text-anchor="end">+{{eMax}}</text>
+          <text x="88" y="114" text-anchor="end">0</text>
+          <text x="88" y="182" text-anchor="end">−{{eMax}}</text>
+          <path data-bind-d="{{ePath}}" fill="none" stroke="#4AA3DF" stroke-width="2"/>
+          <text x="96" y="238" style="fill: #E8DCC8; font-weight: 600">Raio, erro em relação a 7.000 km, em metros</text>
+          <line x1="96" y1="320" x2="740" y2="320" stroke="#E8DCC8" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="88" y="258" text-anchor="end">+{{rMax}}</text>
+          <text x="88" y="324" text-anchor="end">0</text>
+          <text x="88" y="392" text-anchor="end">−{{rMax}}</text>
+          <path data-bind-d="{{rPath}}" fill="none" stroke="#E8872B" stroke-width="2"/>
+          <text x="96" y="410" text-anchor="middle">0</text>
+          <text x="257" y="410" text-anchor="middle">1.457 s</text>
+          <text x="418" y="410" text-anchor="middle">2.914 s</text>
+          <text x="579" y="410" text-anchor="middle">4.371 s</text>
+          <text x="740" y="410" text-anchor="end">5.828,5 s</text>
+        </svg>
+      </div>
+      <p class="lab" style="margin: 0">No JANO o ensaio usa solve_ivp com tolerância relativa de 1e−10. O passo fixo existe aqui para mostrar o estado de falha.</p>
+    </div>
+  </section>
+
+  <section class="g" aria-labelledby="h-tests" style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column">
+    <div class="ph"><h2 id="h-tests" class="pt">Ensaios</h2><span class="lab">{{summary}}</span></div>
+    <div style="padding: 4px 16px 16px; display: flex; flex-direction: column">
+      <div class="test">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h3>Fechamento da órbita</h3>
+          <j-if data-test="closeOk"><span class="tag" style="color: #86C29A; border-color: #86C29A">passa</span></j-if>
+          <j-if data-test="closeBad"><span class="tag" style="color: #140D07; background: #F0806A; border-color: #F0806A">falha</span></j-if>
+        </div>
+        <p>Distância entre fim e início <b class="n">{{closure}} m</b>, limite 0,1 m.</p>
+        <j-if data-test="closeBad"><p style="color: #F0806A">Reduza o passo para 10 s ou menos.</p></j-if>
+      </div>
+      <div class="test">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h3>Massa constante sem empuxo</h3>
+          <span class="tag" style="color: #86C29A; border-color: #86C29A">passa</span>
+        </div>
+        <p>Variação em uma volta <b class="n">0 kg</b>, limite de igualdade exata.</p>
+      </div>
+      <div class="test">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h3>Energia específica</h3>
+          <span class="tag">sem limite</span>
+        </div>
+        <p>Maior desvio relativo <b class="n">{{eMax}}</b>.</p>
+      </div>
+      <div class="test">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h3>Momento angular</h3>
+          <span class="tag">sem limite</span>
+        </div>
+        <p>Maior desvio relativo <b class="n">{{hMax}}</b>.</p>
+      </div>
+      <h3 class="sec" style="margin: 18px 0 2px">Ainda sem ensaio</h3>
+      <div class="kv"><span>Efemérides de alta precisão por SPICE</span><span class="tag">etapa 2</span></div>
+      <div class="kv"><span>Harmônicos esféricos locais</span><span class="tag">etapa 2</span></div>
+      <p class="lab" style="margin: 12px 0 0">Limites tirados das asserções de tests/test_dynamics.py.</p>
+    </div>
+  </section>
+</main>
+
+<section class="g" aria-labelledby="h-eph">
+  <div class="ph" style="padding-top: 6px; padding-bottom: 6px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+      <h2 id="h-eph" class="pt">Efemérides embarcadas contra o JPL Horizons</h2>
+      <span class="lab">posição heliocêntrica na eclíptica J2000 em 1 jan 2027, 00:00 TDB</span>
+    </div>
+    <span class="tag">conferido em 15 dez 2026</span>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+      <table class="t">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 25%">Corpo</th>
+            <th scope="col" style="width: 15%; text-align: right">Distância ao Sol, UA</th>
+            <th scope="col" style="width: 15%; text-align: right">Erro de posição</th>
+            <th scope="col" style="width: 15%; text-align: right">Erro angular total</th>
+            <th scope="col" style="width: 15%; text-align: right">Nominal do JPL em longitude</th>
+            <th scope="col" style="width: 15%; text-align: right">Erro de velocidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" style="font-weight: 600">Mercúrio</th>
+            <td class="n" style="text-align: right">0,4585</td>
+            <td class="n" style="text-align: right">2.501 km</td>
+            <td class="n" style="text-align: right">8″</td>
+            <td class="n" style="text-align: right">15″</td>
+            <td class="n" style="text-align: right">2,4 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Vênus</th>
+            <td class="n" style="text-align: right">0,7185</td>
+            <td class="n" style="text-align: right">6.947 km</td>
+            <td class="n" style="text-align: right">13″</td>
+            <td class="n" style="text-align: right">20″</td>
+            <td class="n" style="text-align: right">2,2 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Terra, baricentro com a Lua</th>
+            <td class="n" style="text-align: right">0,9833</td>
+            <td class="n" style="text-align: right">1.315 km</td>
+            <td class="n" style="text-align: right">2″</td>
+            <td class="n" style="text-align: right">20″</td>
+            <td class="n" style="text-align: right">0,7 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Marte</th>
+            <td class="n" style="text-align: right">1,6467</td>
+            <td class="n" style="text-align: right">10.340 km</td>
+            <td class="n" style="text-align: right">9″</td>
+            <td class="n" style="text-align: right">40″</td>
+            <td class="n" style="text-align: right">1,5 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Júpiter</th>
+            <td class="n" style="text-align: right">5,3358</td>
+            <td class="n" style="text-align: right">490.022 km</td>
+            <td class="n" style="text-align: right">127″</td>
+            <td class="n" style="text-align: right">400″</td>
+            <td class="n" style="text-align: right">4,8 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Saturno</th>
+            <td class="n" style="text-align: right">9,4068</td>
+            <td class="n" style="text-align: right">1.812.068 km</td>
+            <td class="n" style="text-align: right">266″</td>
+            <td class="n" style="text-align: right">600″</td>
+            <td class="n" style="text-align: right">1,1 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Urano</th>
+            <td class="n" style="text-align: right">19,4246</td>
+            <td class="n" style="text-align: right">748.226 km</td>
+            <td class="n" style="text-align: right">53″</td>
+            <td class="n" style="text-align: right">50″</td>
+            <td class="n" style="text-align: right">11,2 m/s</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600">Netuno</th>
+            <td class="n" style="text-align: right">29,8759</td>
+            <td class="n" style="text-align: right">663.800 km</td>
+            <td class="n" style="text-align: right">31″</td>
+            <td class="n" style="text-align: right">10″</td>
+            <td class="n" style="text-align: right">11,2 m/s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lab" style="margin: 0; max-width: 120ch">A tela usa os elementos keplerianos aproximados do JPL, válidos de 1800 a 2050. O erro angular aqui é total, com latitude e distância; o nominal do JPL é só em longitude. A etapa 2 do roteiro troca esses elementos por Horizons e SPICE.</p>
+  </div>
+</section>
+  </div>
+  <footer class="g lab app-status">
+    <span class="sb">Integrador RK4, passo fixo</span>
+    <span class="sb">Unidades SI</span>
+    <span class="sb">Números calculados no navegador</span>
+  </footer>
+</div>
+<script src="js/view.js"></script>
+<script src="js/validacao.js"></script>
+</body>
+</html>

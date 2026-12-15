@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JANO: Comparação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/jano.css">
+</head>
+<body>
+<div class="app" data-app data-cloak>
+  <svg class="app-contours" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#E8A45C" stroke-width="1" vector-effect="non-scaling-stroke">
+      <path d="M0 140C220 90 380 170 620 150S1100 60 1440 120" opacity="0.10"/>
+      <path d="M0 230C260 170 420 260 680 240S1140 150 1440 215" opacity="0.10"/>
+      <path d="M0 330C240 280 460 360 720 330S1180 250 1440 320" opacity="0.12"/>
+      <path d="M0 440C280 380 480 470 760 440S1200 360 1440 430" opacity="0.12"/>
+      <path d="M0 550C260 500 520 590 800 550S1220 480 1440 545" opacity="0.14"/>
+      <path d="M0 660C300 600 540 700 840 660S1240 600 1440 655" opacity="0.16"/>
+      <path d="M0 770C280 720 580 810 880 770S1260 720 1440 765" opacity="0.18"/>
+      <path d="M0 860C320 820 600 890 900 860S1280 830 1440 858" opacity="0.2"/>
+    </g>
+  </svg>
+  <header class="g app-bar">
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4a10 10 0 0 0 0 20z" fill="#4AA3DF"/><path d="M16 4a10 10 0 0 1 0 20z" fill="none" stroke="#E8872B" stroke-width="2"/></svg>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.22em">JANO</span>
+    </div>
+    <nav aria-label="Etapas" style="display: flex; flex-wrap: wrap">
+      <a class="tab" href="validacao.html">Validação</a>
+      <a class="tab" href="index.html">Transferência</a>
+      <a class="tab" href="comparacao.html" aria-current="page">Comparação</a>
+    </nav>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px">
+      <span class="lab">Sistema solar, dados do JPL</span>
+      <span class="tag" style="color: #F2A455; border-color: rgba(232,135,43,.6)">Demonstração</span>
+    </div>
+  </header>
+  <div class="app-main">
+<main class="g" style="display: flex; flex-direction: column">
+  <div class="ph" style="padding-top: 6px; padding-bottom: 6px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+      <h1 class="pt">Comparação de métodos</h1>
+      <span class="lab">Terra para Marte, partida em {{dep}}, entrada em órbita a 300 km, veículo de 1.000 kg com 200 kg de massa seca e 450 s</span>
+    </div>
+    <span class="tag">mesmo problema em todas as linhas</span>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+      <table class="t">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 19%">Método</th>
+            <th scope="col" style="width: 13%">Situação</th>
+            <th scope="col" style="width: 10%; text-align: right">Δv total</th>
+            <th scope="col" style="width: 11%; text-align: right">Propelente</th>
+            <th scope="col" style="width: 9%; text-align: right">Duração</th>
+            <th scope="col" style="width: 11%; text-align: right">Erro de chegada</th>
+            <th scope="col" style="width: 9%; text-align: right">Restrições violadas</th>
+            <th scope="col" style="width: 9%; text-align: right">Tempo de cálculo</th>
+            <th scope="col" style="width: 9%">Robustez</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" style="font-weight: 600">Hohmann coplanar circular</th>
+            <td style="color: #A89880">fórmula fechada</td>
+            <td class="n" style="text-align: right">{{hDv}} km/s</td>
+            <td class="n" style="text-align: right">{{hFuel}} kg</td>
+            <td class="n" style="text-align: right">{{hTof}} d</td>
+            <td><br></td>
+            <td><br></td>
+            <td><br></td>
+            <td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 600; background: rgba(232,135,43,.14)">Lambert, 2 impulsos</th>
+            <td style="background: rgba(232,135,43,.14); color: #F2A455">calculado agora</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lDv}} km/s</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lFuel}} kg</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lTof}} d</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lClose}} km</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lViol}}</td>
+            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{ms}} ms</td>
+            <td style="background: rgba(232,135,43,.14); color: #A89880">sem ensaio</td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">Otimização direta</th>
+            <td style="color: #A89880">etapa 3 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">Pontryagin</th>
+            <td style="color: #A89880">etapa 3 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">HJB de dimensão reduzida</th>
+            <td style="color: #A89880">etapa 4 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">Função valor neural</th>
+            <td style="color: #A89880">etapa 5 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">Aprendizado por reforço</th>
+            <td style="color: #A89880">etapa 5 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+          <tr>
+            <th scope="row" style="font-weight: 400; color: #A89880">MPC</th>
+            <td style="color: #A89880">etapa 5 do roteiro</td>
+            <td style="text-align: right; color: #A89880">sem resultado</td>
+            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lab" style="margin: 0; max-width: 120ch">O Hohmann usa órbitas circulares e coplanares com os semieixos reais. O Lambert usa as posições reais dos planetas na partida e na chegada, e o erro de chegada é a distância entre a trajetória integrada e o planeta no fim do voo. Só essas duas linhas têm números porque são as únicas que esta demonstração calcula.</p>
+  </div>
+</main>
+  </div>
+  <footer class="g lab app-status">
+    <span class="sb">Efemérides: elementos keplerianos do JPL, 1800 a 2050</span>
+    <span class="sb">GM e raios: JPL DE440 e SSD</span>
+    <span class="sb">Números calculados no navegador</span>
+  </footer>
+</div>
+<script src="js/view.js"></script>
+<script src="js/jano-core.js"></script>
+<script src="js/comparacao.js"></script>
+</body>
+</html>
