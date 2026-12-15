@@ -1,6 +1,6 @@
 /* JANO interface: an engineering workbench. Flat docked panes, 1 px lines, one sans face with tabular figures.
    Tokens first; see docs/ui/SPEC.md for what each one means. */
-:root, .vp {
+:root {
   --noite: #171411;        /* page ground */
   --painel: #1F1B17;       /* panes */
   --barra: #28231D;        /* pane headers, bars, raised cells */
@@ -17,14 +17,18 @@
   --cursor: #FFF4E1;       /* time cursor, spacecraft marker */
   --sobre: #1A1206;        /* text on an accent fill */
   --campo: #171411;        /* input fields */
+  --fundo: #171411;        /* wells: tables, plots, the selected tab */
+  --vista: #0A0706;        /* ground of the orbit view */
+  --vista-v: rgba(10,7,6,.72); /* the same, as a veil under the buttons of the view */
   color-scheme: dark;
 }
 /* Light theme (js/tema.js sets the attribute). The 3D viewport keeps the dark tokens: see ".vp" above. */
 [data-tema="claro"] {
-  --noite: #D9D4CA; --painel: #F5F2EC; --barra: #E7E2D8; --linha: #C1B9AB;
-  --areia: #1E1A15; --areia-2: #5A5145;
-  --especiaria: #A8560A; --especiaria-2: #8A4508; --ibad: #1B6AA5; --duna: #7A6233;
-  --ok: #2F7D4A; --falha: #B3372A; --sel: rgba(168,86,10,.13); --cursor: #1E1A15; --sobre: #FFFFFF; --campo: #FFFFFF;
+  --noite: #E8E5DF; --painel: #FFFFFF; --barra: #F4F2EE; --linha: #D6D1C7;
+  --areia: #1C1917; --areia-2: #665E53;
+  --especiaria: #BC5A06; --especiaria-2: #9A4A05; --ibad: #1769AA; --duna: #8A6F3A;
+  --ok: #2F7D4A; --falha: #B3372A; --sel: rgba(188,90,6,.10); --cursor: #1C1917; --sobre: #FFFFFF; --campo: #FFFFFF;
+  --fundo: #FFFFFF; --vista: #FCFBF8; --vista-v: rgba(252,251,248,.8);
   color-scheme: light;
 }
 html, body { height: 100%; }
@@ -105,8 +109,8 @@ input[type=range]{accent-color:var(--especiaria);width:100%;min-height:24px;marg
 .tabs{display:flex;flex-wrap:wrap;background:var(--barra);border-bottom:1px solid var(--linha)}
 .tbn{min-height:34px;padding:0 16px;border:0;border-right:1px solid var(--linha);background:none;color:var(--areia-2);font:inherit;cursor:pointer}
 .tbn:hover{color:var(--areia)}
-.tbn[aria-selected="true"]{background:var(--noite);color:var(--areia);font-weight:600;box-shadow:inset 0 -2px 0 var(--especiaria)}
-.pane{flex:1;display:flex;flex-direction:column;min-height:0}
+.tbn[aria-selected="true"]{background:var(--fundo);color:var(--areia);font-weight:600;box-shadow:inset 0 -2px 0 var(--especiaria)}
+.pane{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--painel)}
 .strip{position:relative;flex:1;background:var(--barra);border:1px solid var(--linha)}
 .strip .cur{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--cursor)}
 .con{min-height:74px;max-height:132px;overflow-y:auto;padding:6px 12px;font:12px/1.55 'IBM Plex Mono',Consolas,monospace}
@@ -116,21 +120,21 @@ input[type=range]{accent-color:var(--especiaria);width:100%;min-height:24px;marg
 .mg b{font-weight:500;white-space:nowrap}
 
 /* the 3D viewport: a WebGL canvas with markers, labels and the axes drawn over it */
-.vp{position:relative;flex:1;min-height:420px;background:#0A0706;color:var(--areia);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.vp{position:relative;flex:1;min-height:420px;background:var(--vista);color:var(--areia);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
 .vp:active{cursor:grabbing}
 .vp:focus-visible{outline:2px solid var(--especiaria);outline-offset:-2px}
 .vp canvas,.vp-ov,.vp-tags{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vp-ov,.vp-tags{pointer-events:none}
-.tg{position:absolute;left:0;top:0;font:12px 'IBM Plex Sans',sans-serif;white-space:nowrap;text-shadow:0 0 3px #0A0706,0 0 3px #0A0706,0 0 6px #0A0706}
+.tg{position:absolute;left:0;top:0;font:12px 'IBM Plex Sans',sans-serif;white-space:nowrap;text-shadow:0 0 3px var(--vista),0 0 3px var(--vista),0 0 6px var(--vista)}
 .tg.pk{pointer-events:auto;min-height:24px;padding:2px 4px;border:0;border-radius:2px;background:none;cursor:pointer}
 .tg.pk:hover,.tg.pk:focus-visible{color:var(--cursor) !important;background:rgba(232,135,43,.22)}
 .vp-cam{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px}
-.vp-cam .btn{background:rgba(10,7,6,.72)}
+.vp-cam .btn{background:var(--vista-v)}
 .vp-triad{position:absolute;left:10px;bottom:10px;width:64px;height:64px;pointer-events:none}
-.vp-hud{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;color:var(--areia-2);pointer-events:none;text-shadow:0 0 3px #0A0706,0 0 6px #0A0706}
-.vp-leg{position:absolute;right:12px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:12px;color:var(--areia-2);pointer-events:none;text-shadow:0 0 3px #0A0706,0 0 6px #0A0706}
+.vp-hud{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;color:var(--areia-2);pointer-events:none;text-shadow:0 0 3px var(--vista),0 0 6px var(--vista)}
+.vp-leg{position:absolute;right:12px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:12px;color:var(--areia-2);pointer-events:none;text-shadow:0 0 3px var(--vista),0 0 6px var(--vista)}
 .vp-leg span{display:flex;align-items:center;gap:6px}
-.vp-msg{position:absolute;inset:0;margin:0;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;background:#0A0706}
+.vp-msg{position:absolute;inset:0;margin:0;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--vista)}
 
 /* Validação */
 .test{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--linha)}

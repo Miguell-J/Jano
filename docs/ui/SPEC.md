@@ -96,8 +96,10 @@ Estados:
 **Resolver na página.** Só com a interface aberta por `python -m jano.serve` (seção 8). Sem ele os campos do veículo ficam travados no modo Pontryagin e a página explica por quê. Enquanto o solver trabalha, a página mostra o cálculo de verdade, não um indicador genérico:
 
 - Na vista 3D, o arco de cada tiro (uma integração da trajetória com os coestados daquela tentativa), os tiros anteriores esmaecidos, o alvo (o destino na data de chegada) e uma linha tracejada do fim do tiro até o alvo. A solução anterior fica esmaecida.
-- No quadro do cálculo: a fase (partida aleatória N de 20 no problema de energia, homotopia com o ε corrente, ou partida de uma solução vizinha), o número do tiro, o erro de chegada em posição e velocidade, o resíduo, a escada da homotopia de ε = 1 até 0 e o perfil do motor naquele tiro, que vai de suave a liga-desliga conforme ε cai.
-- "Cancelar" encerra o processo do solver. Falhas aparecem com a causa: não convergiu, limite de tempo, campos inválidos.
+- No quadro do cálculo: a fase (partida pelo vetor primer de Lambert, partida aleatória N de 20, redução do empuxo até o do problema, homotopia com o ε corrente, ou partida de uma solução vizinha), o número do tiro, o erro de chegada em posição e velocidade, o resíduo, a escada da homotopia de ε = 1 até 0 e o perfil do motor naquele tiro, que vai de suave a liga-desliga conforme ε cai.
+- "Cancelar" encerra o processo do solver. Falhas aparecem com a causa: não convergiu, limite de tempo, campos inválidos. Quando o método acha solução com mais empuxo mas não com o da sonda, a mensagem diz com quanto achou ("encontra solução com 0,59 N, mas não chegou aos 0,50 N").
+- Antes de resolver, a janela de mensagens compara o que o motor entrega ligado o voo inteiro com a estimativa de Edelbaum para ir de uma órbita à outra com empuxo contínuo, e avisa quando a folga é menor que 2,3 vezes. É uma estimativa, não uma prova: o solver é quem decide.
+- Ao escolher o Pontryagin para um par sem solução, ou ao trocar de par ou buscar a janela já no Pontryagin, a duração proposta é a da janela de Lambert esticada (até 2,5 vezes a de Hohmann) até haver essa folga. Terra-Vênus sai com 265 dias em vez de 193, que não bastam para 0,5 N.
 - As soluções resolvidas na sessão entram na lista marcadas com "(sessão)" e somem ao recarregar; "Exportar JSON" guarda uma delas.
 
 ### 3.2 Validação (`ui/validacao.html`)
@@ -182,23 +184,25 @@ Direção: bancada de engenharia. Painéis planos e encaixados, separados por li
 
 ### Temas
 
-Escuro (padrão) e claro, trocados pelo botão "Modo claro" da barra superior das três páginas. `ui/js/tema.js` grava a escolha em `localStorage` (chave `jano.tema`) e põe `data-tema="claro"` em `<html>` antes de a página ser desenhada. Todas as cores do HTML, do CSS e dos scripts são variáveis de `ui/css/jano.css`; a vista 3D (classe `.vp`) redeclara as do tema escuro, então fica escura nos dois temas, como a vista de órbita do GMAT.
+Escuro (padrão) e claro, trocados pelo botão "Modo claro" da barra superior das três páginas. `ui/js/tema.js` grava a escolha em `localStorage` (chave `jano.tema`) e põe `data-tema="claro"` em `<html>` antes de a página ser desenhada. Todas as cores do HTML e do CSS são variáveis de `ui/css/jano.css`. A vista 3D acompanha o tema: no escuro, linhas claras sobre fundo quase preto, como a vista de órbita do GMAT; no claro, tinta sobre papel, como um gráfico de relatório. O que o WebGL desenha tem as duas paletas em `transferencia.js`, e o botão do tema avisa a página pelo evento `jano:tema` para ela redesenhar.
 
 | Variável | Escuro | Claro | Uso |
 | --- | --- | --- | --- |
-| `--noite` | `#171411` | `#D9D4CA` | fundo da página |
-| `--painel` | `#1F1B17` | `#F5F2EC` | painéis |
-| `--barra` | `#28231D` | `#E7E2D8` | cabeçalhos de painel, barras |
-| `--linha` | `#3B342B` | `#C1B9AB` | todas as linhas de 1 px |
+| `--noite` | `#171411` | `#E8E5DF` | fundo da página |
+| `--painel` | `#1F1B17` | `#FFFFFF` | painéis |
+| `--barra` | `#28231D` | `#F4F2EE` | cabeçalhos de painel, barras |
+| `--linha` | `#3B342B` | `#D6D1C7` | todas as linhas de 1 px |
 | `--campo` | `#171411` | `#FFFFFF` | campos de entrada |
-| `--areia` | `#E8DCC8` | `#1E1A15` | texto |
-| `--areia-2` | `#A89880` | `#5A5145` | texto secundário |
-| `--especiaria` | `#E8872B` | `#A8560A` | empuxo, escolha ativa, ação principal |
-| `--especiaria-2` | `#F2A455` | `#8A4508` | texto de destaque |
-| `--ibad` | `#4AA3DF` | `#1B6AA5` | o que já foi percorrido |
-| `--duna` | `#D9BE8E` | `#7A6233` | o que falta percorrer |
+| `--fundo` | `#171411` | `#FFFFFF` | tabelas, gráficos, aba escolhida |
+| `--vista` | `#0A0706` | `#FCFBF8` | fundo da vista de órbita |
+| `--areia` | `#E8DCC8` | `#1C1917` | texto |
+| `--areia-2` | `#A89880` | `#665E53` | texto secundário |
+| `--especiaria` | `#E8872B` | `#BC5A06` | empuxo, escolha ativa, ação principal |
+| `--especiaria-2` | `#F2A455` | `#9A4A05` | texto de destaque |
+| `--ibad` | `#4AA3DF` | `#1769AA` | o que já foi percorrido |
+| `--duna` | `#D9BE8E` | `#8A6F3A` | o que falta percorrer |
 | `--ok`, `--falha` | `#86C29A`, `#F0806A` | `#2F7D4A`, `#B3372A` | estado |
-| `--cursor` | `#FFF4E1` | `#1E1A15` | cursor de tempo |
+| `--cursor` | `#FFF4E1` | `#1C1917` | cursor de tempo |
 | `--sobre` | `#1A1206` | `#FFFFFF` | texto sobre preenchimento de destaque |
 
 Estado nunca depende só da cor: há sempre um texto ou uma forma junto (quadrado cheio ou vazado, rótulo da fase).
@@ -314,7 +318,8 @@ Campos do pedido: `origin`, `target`, `departure` (AAAA-MM-DD) ou `departure_jd`
 `src/jano/indirect.py` resolve o problema de `docs/model.tex` com tempo final fixo pelo princípio de Pontryagin, que é a HJB ao longo de uma trajetória: os coestados são o gradiente da função valor.
 
 - 14 equações diferenciais (7 estados e 7 coestados) e 8 incógnitas: os coestados iniciais e o multiplicador do custo, normalizados.
-- Homotopia do problema de energia mínima (controle suave) até o de combustível mínimo (bang-bang).
+- Homotopia do problema de energia mínima (controle suave) até o de combustível mínimo (bang-bang). Cada passo parte da extrapolação dos dois anteriores ao longo do caminho.
+- O problema de energia parte do vetor primer de Lawden sobre a solução de dois impulsos de Lambert (`src/jano/lambert.py`): ele dá a direção dos coestados, e a escala sai de igualar o impulso total do empuxo ao dos dois impulsos. Se o tiro não fecha daí, vêm quatro partidas aleatórias, depois a de Lambert com 2 a 32 vezes o empuxo (de onde o empuxo desce de volta, cada solução servindo de partida à seguinte) e, por fim, as demais partidas aleatórias.
 - A integração para e recomeça em cada comutação, e em cada extremo da função de comutação confere se algum arco curto foi pulado.
 - Gravidade só do Sol. A nave parte com a posição e a velocidade do planeta de origem e chega com as do destino; escape e captura ficam fora.
 
@@ -323,12 +328,12 @@ Medido em 15 dez 2026, Terra para Marte, partida em 23 nov 2028, 1.000 kg, 3.000
 | Duração | Propelente | Arcos de empuxo | Erro terminal | Observação |
 | ---: | ---: | ---: | ---: | --- |
 | 260 d | 358,0 kg | 2 | 17,6 m | empuxo ligado 94 % do voo |
-| 305 d | 217,0 kg | 2 | 1,6 m | partida a frio em 9 a 12 s, em Python |
+| 305 d | 217,0 kg | 2 | 1,6 m | partida a frio em 5 s, em Python |
 | 340 d | 204,2 kg | 3 | 1,2 m | |
-| 360 d | 203,3 kg | 3 | 14,2 m | homotopia parou em ε = 1,1×10⁻⁴; folga de até 0,014 kg; cerca de 60 s |
+| 360 d | 203,3 kg | 3 | 14,2 m | homotopia parou em ε = 5,6×10⁻⁵; cerca de 30 s |
 | 440 d | 199,3 kg | 3 | 6,0 m | |
 
-Com 240 e 250 dias o solver não encontrou solução. Seis sementes aleatórias diferentes deram a mesma solução em 305 dias. Com os estados dos planetas vindos do Horizons em vez dos elementos embarcados, o caso de 305 dias dá 216,9 kg.
+Com 240 e 250 dias o solver não encontrou solução (em 250 dias ele acha com 0,55 N, mas não com 0,5 N). Seis sementes aleatórias diferentes deram a mesma solução em 305 dias. Com os estados dos planetas vindos do Horizons em vez dos elementos embarcados, o caso de 305 dias dá 216,9 kg.
 
 Outros veículos, datas e pares, medidos em 15 dez 2026 pelo solver local (padrão: 1.000 kg, 200 kg secos, 3.000 s, 0,5 N; partida em 23 nov 2028 quando não dito):
 
@@ -348,9 +353,27 @@ Outros veículos, datas e pares, medidos em 15 dez 2026 pelo solver local (padr�
 | Vênus-Terra, 260 d, partida em 29 mar 2028 | 257,5 kg | 2 | 7,5 s | janela do Lambert |
 | Terra-Vênus, 200 d, partida em 23 nov 2028 | sem solução | | 7,7 s | fora da janela |
 | Vênus-Mercúrio, 200 d com 0,5 N (23 nov 2028) e 160 d com 1,0 N (16 fev 2027) | sem solução | | 11 a 16 s | |
-| Terra-Júpiter, 1.500 d com 0,5 N e 1.317 d com 1,0 N (5 dez 2027) | sem solução | | 130 a 180 s | nenhuma das 20 partidas aleatórias convergiu |
 
-Os tempos são de um notebook comum, em Python. Todas as soluções da tabela fecham no propagador independente com erro abaixo de 50 m. O que a tabela mostra: entre vizinhos (Vênus, Terra, Marte), na janela certa e com duração suficiente, o solver responde em segundos; fora disso, falha e diz que falhou. Pontryagin dá condições necessárias: a solução é um extremo local, e nada aqui prova que é o ótimo global.
+Com a partida pelo vetor primer de Lambert e a extrapolação na homotopia (medido em 15 dez 2026, veículo padrão, janela que a página propõe para cada par):
+
+| Problema | Propelente | Arcos | Tempo | Observação |
+| --- | ---: | ---: | ---: | --- |
+| Terra-Marte, 305 d, partida em 23 nov 2028 | 217,0 kg | 2 | 4,9 s | mesma solução de antes, que levava de 9 a 12 s |
+| Terra-Júpiter, 1.317 d, partida em 5 dez 2027 | 418,1 kg | 3 | 17 s | antes, nenhuma das 20 partidas aleatórias convergia; erro terminal de 143 m |
+| Marte-Júpiter, 1.014 d, partida em 5 out 2028 | 677,0 kg | 4 | 18 s | |
+| Júpiter-Terra, 1.317 d, partida em 18 jan 2027 | 571,8 kg | 2 | 13 s | |
+| Marte-Terra, 342 d, partida em 6 ago 2028 | 244,2 kg | 2 | 4,7 s | |
+| Terra-Vênus, 265 d, partida em 17 jan 2028 | 179,6 kg | 3 | 6,4 s | duração que a página propõe no Pontryagin; partida aleatória |
+| Terra-Vênus, 230 d, mesma partida | 183,2 kg | 3 | 6,3 s | o Lambert de 2 impulsos pede 13,9 km/s aqui; o empuxo contínuo resolve com 6,0 km/s |
+| Terra-Vênus, 193 d, mesma partida | sem solução | | 27 s | o método acha com 0,59 N, não com 0,5 N |
+| Terra-Marte, 250 d, partida em 23 nov 2028 | sem solução | | 24 s | acha com 0,55 N, não com 0,5 N |
+| Terra-Mercúrio, 88 d e 300 d, partida em 15 abr 2027 | sem solução | | 19 a 35 s | acha com 2,95 N e 0,96 N |
+| Terra-Júpiter, 1.200 d e 1.500 d, partida em 5 dez 2027 | sem solução | | mais de 200 s | nenhuma partida convergiu |
+| Terra-Saturno, 2.451 d, partida em 6 jul 2027 | sem solução | | mais de 240 s | nenhuma partida convergiu |
+
+O que mudou: Júpiter entrou, na janela de Lambert, e as partidas a frio ficaram de duas a dez vezes mais rápidas. O que não mudou: fora da janela, e de Saturno em diante, o tiro simples a partir de um único palpite não fecha. O próximo passo natural é o tiro múltiplo ou a colocação direta do JANO 0.3, que não dependem de um palpite bom para os coestados, e mais de uma volta em torno do Sol para Mercúrio.
+
+Os tempos são de um notebook comum, em Python, com a máquina livre; com ela ocupada, o caso de Júpiter levou 95 s pela página. Todas as soluções das tabelas fecham no propagador independente com erro abaixo de 150 m. O que as tabelas mostram: na janela certa e com duração suficiente, o solver responde em segundos entre vizinhos e em dezenas de segundos até Júpiter; fora disso, falha e diz que falhou. Pontryagin dá condições necessárias: a solução é um extremo local, e nada aqui prova que é o ótimo global.
 
 ## 9. Acessibilidade e tela pequena
 
@@ -371,7 +394,7 @@ Os tempos são de um notebook comum, em Python. Todas as soluções da tabela fe
 - A referência de Lambert é impulsiva. O empuxo máximo só entra na estimativa de duração das queimas.
 - Resolver na página exige `python -m jano.serve`. Aberta de outro jeito, a página só mostra as soluções gravadas.
 - O solver usa só a gravidade do Sol e ignora escape e captura nos planetas. Perto de um planeta o mapa mostra, portanto, o arco heliocêntrico, não uma hipérbole de escape. Empuxo e impulso específico são constantes; num veículo solar-elétrico o empuxo cairia com a distância ao Sol.
-- O solver converge entre Vênus, Terra e Marte na janela certa; para Mercúrio e para os planetas externos as partidas a frio falharam nos casos testados (tabela da seção 8).
+- O solver converge entre Vênus, Terra, Marte e Júpiter na janela certa; para Mercúrio, para Saturno em diante e para durações longe da janela, falhou nos casos testados (tabelas da seção 8).
 - A solução é um extremo local; não há prova de ótimo global.
 - As soluções resolvidas na sessão somem ao recarregar a página.
 - A vista 3D não tem texturas nem os anéis de Saturno, e não esconde o que está atrás de um corpo (não usa teste de profundidade; os corpos são ordenados do mais distante para o mais próximo). A orientação dos polos dos planetas não é desenhada.
@@ -384,7 +407,7 @@ O roteiro passou a ser o de versões JANO 0.1 a 1.0, com o núcleo numérico em 
 | --- | --- | --- |
 | 0.1 Astrodynamics Core | Lambert de uma revolução, efemérides por elementos do JPL, propagação kepleriana e numérica, busca de janela, balanço de massa (em JavaScript e Python) | o núcleo em Rust substitui `jano-core.js`; entram Lambert multirrevolução e o diagrama porkchop |
 | 0.2 High-Fidelity Dynamics | empuxo finito e massa variável, só com a gravidade do Sol | N corpos (as luas entram na gravidade), harmônicos, radiação solar, arrasto, relatividade; ensaios novos na Validação |
-| 0.3 Trajectory Optimization | Pontryagin com homotopia, entre Vênus, Terra e Marte | otimização direta, multiple shooting, colocação, multiobjetivo |
+| 0.3 Trajectory Optimization | Pontryagin com homotopia e partida pelo primer de Lambert, de Vênus a Júpiter | otimização direta, multiple shooting, colocação, multiobjetivo |
 | 0.4 Advanced Mission Design | nada | assistências gravitacionais e vários destinos na sequência da missão; pontos de Lagrange e variedades na vista 3D |
 | 0.5 Optimal Feedback Control | nada | HJB, LQR, MPC e valor neural como métodos; coluna Robustez da Comparação |
 | 0.6 a 1.0 | nada | navegação, gêmeo digital e plataforma: telas próprias, a definir |

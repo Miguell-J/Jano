@@ -38,3 +38,16 @@ def test_control_reaches_target_in_independent_propagator(earth_mars):
 def test_too_short_a_flight_is_reported():
     with pytest.raises(RuntimeError):
         solve(rendezvous("earth", "mars", JD, 150.0), attempts=3)
+
+def test_outer_planet_from_the_lambert_primer():
+    # Random starts never converged for this flight; the start built on Lambert's solution does at once.
+    s = solve(rendezvous("earth", "jupiter", 2461745.0, 1317.0), attempts=0)  # noon of 5 Dec 2027
+    assert s.eps == 0.0 and s.residual < 1e-9 and s.thrust_arcs == 3
+    np.testing.assert_allclose(s.propellant_kg, 418.075, atol=1e-2)
+    dr, dv, _ = replay(s)
+    assert dr < 1e4 and dv < 1e-2  # m and m/s, over a 2e12 m flight
+
+def test_thrust_short_of_the_flight_is_named():
+    # In 193 days the default engine cannot reach Venus; the method finds the transfer with a little more thrust and says so.
+    with pytest.raises(RuntimeError, match=r"no solution below 0\.5\d+ N of thrust"):
+        solve(rendezvous("earth", "venus", 2461788.0, 193.0), attempts=4)

@@ -125,7 +125,8 @@
    * frame: { az, el,
    *   lines:  [{ polys: [[x, y, z, x, y, z, ...], ...], color: [r, g, b, a], width: px, dash: view units or 0, march: bool }],
    *   bodies: [{ p: [x, y, z], r: view units, min: px, color: [r, g, b], sun: bool }],
-   *   sun: [x, y, z] }
+   *   sun: [x, y, z],
+   *   bg: [r, g, b] of the ground; dark when absent }
    * phase moves the dashes of the lines marked `march`.
    */
   Scene3D.prototype.draw = function (frame, phase) {
@@ -134,7 +135,8 @@
     this.last = frame;
     var size = this.size(), cam = camera(frame.az, frame.el, size[0], size[1]);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0.039, 0.029, 0.022, 1);
+    const bg = frame.bg || [0.039, 0.029, 0.022];
+    gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 

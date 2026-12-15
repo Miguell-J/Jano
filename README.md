@@ -26,7 +26,7 @@ pytest
 Mathematical formulation: [docs/model.tex](docs/model.tex).
 
 ## Fuel-optimal transfers
-`jano.indirect` solves the fixed-time, minimum-propellant rendezvous of `docs/model.tex` by Pontryagin's principle: single shooting on the costates, with a homotopy from the energy-optimal to the bang-bang fuel-optimal control. Gravity is the Sun's only, for now. `jano.ephemeris` holds the JPL planetary data and `jano.transfer` builds planet-to-planet problems and replays a solution's thrust command through `jano.dynamics` as an independent check.
+`jano.indirect` solves the fixed-time, minimum-propellant rendezvous of `docs/model.tex` by Pontryagin's principle: single shooting on the costates, with a homotopy from the energy-optimal to the bang-bang fuel-optimal control. The shooting starts from Lawden's primer vector along the two-impulse Lambert solution (`jano.lambert`), which is what lets it reach Jupiter; Saturn and beyond, and durations far from the Lambert window, do not converge yet. Gravity is the Sun's only, for now. `jano.ephemeris` holds the JPL planetary data and `jano.transfer` builds planet-to-planet problems and replays a solution's thrust command through `jano.dynamics` as an independent check.
 
 ```sh
 python -m jano.export --origin earth --target mars --departure 2028-11-23 --tof 305 340

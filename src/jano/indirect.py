@@ -29,13 +29,16 @@ import time
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.optimize import root
+from scipy.optimize import brentq, root
 
 from .ephemeris import AU_KM, GM_SUN
+from .lambert import lambert, primer
 
 G0 = 9.80665
 OFF, MID, ON = 0, 1, 2
-EPS_SCHEDULE = (1.0, 0.6, 0.35, 0.2, 0.1, 0.05, 0.02, 0.01, 0.004, 0.001, 0.0)
+EPS_SCHEDULE = (1.0, 0.8, 0.6, 0.35, 0.2, 0.1, 0.05, 0.02, 0.01, 0.004, 0.001, 3e-4, 1e-4, 3e-5, 0.0)
+THRUST_SCALES = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0)  # multiples of the thrust at which the first solution is sought
+FIRST_RANDOM = 4  # random starts tried before turning to more thrust
 
 
 @dataclass(frozen=True)
@@ -223,6 +226,44 @@ def _solve_eps(z, eps, args, tol, watch=None):
     return x, err, nfev, err < tol
 
 
+def primer_start(problem, scale=1.0):
+    """Unknowns z to start the energy problem from, built on the two-impulse solution of Lambert.
+
+    Lawden's primer vector along the Lambert arc gives the direction of the costates: lam_v = -k p,
+    lam_r = k p'. With eps = 1 the throttle is u = (c |lam_v| / m + lam_m) / (2 lam_0), so k sets how
+    much impulse the thrust delivers; it is chosen so that the total equals the two impulses.
+    `scale` multiplies the thrust available. Raises ValueError when the arc or an impulse is degenerate.
+    """
+    x0, xf, T, thrust, c = problem.canonical()
+    thrust *= scale
+    r1 = np.array(x0[:3])
+    v1, v2 = lambert(r1, xf[:3], T)
+    dv1, dv2 = v1 - np.array(x0[3:]), np.array(xf[3:]) - v2
+    n1, n2 = float(np.linalg.norm(dv1)), float(np.linalg.norm(dv2))
+    if min(n1, n2) < 1e-9:
+        raise ValueError("an impulse of the Lambert solution vanishes")
+    rate, times, p = primer(r1, v1, T, dv1 / n1, dv2 / n2)
+    dt = np.diff(times)
+
+    def profile(k):
+        """Throttle along the arc for lam_v = -k p with lam_0 = 1 and m = 1, and lam_m at the start."""
+        u, lam_m = np.empty_like(p), 0.0
+        for i in range(len(p) - 1, -1, -1):
+            u[i] = min(1.0, max(0.0, 0.5 * (c * k * p[i] + lam_m)))
+            if i:
+                lam_m += thrust * k * u[i] * p[i] * dt[i - 1]
+        return u, lam_m
+
+    def missing(k):
+        u = profile(k)[0]
+        return thrust * float(np.sum(0.5 * (u[1:] + u[:-1]) * dt)) - (n1 + n2)
+
+    top = 2.0 / (c * float(p.min()))  # full throttle everywhere
+    k = brentq(missing, 0.0, top, xtol=1e-12) if missing(top) > 0.0 else top
+    z = np.concatenate([k * rate, -k * dv1 / n1, [profile(k)[1], 1.0]])
+    return z / np.linalg.norm(z)
+
+
 @dataclass
 class Solution:
     problem: Problem
@@ -317,21 +358,26 @@ class Solution:
         return -p.f_max_n * u * y[10:13] / np.linalg.norm(y[10:13])
 
 
-def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHEDULE, accept_eps=1e-3, progress=None):
+def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHEDULE, accept_eps=1e-3, progress=None,
+          scales=THRUST_SCALES):
     """Solve the transfer by homotopy from the energy problem (eps = 1) to the fuel problem (eps = 0).
 
     `guess` is the converged z of a fuel-optimal neighbour (another flight time, say); it is
-    tried first. Otherwise random starts on the unit sphere are tried for the energy problem
-    and eps is walked down `schedule`.
+    tried first. Otherwise the energy problem is started from the primer vector of Lambert's
+    two-impulse solution (`primer_start`), then from a few random points of the unit sphere,
+    then from Lambert's again with the multiples of the thrust in `scales`, from which the
+    thrust is walked back down, and at last from the rest of the `attempts` random points.
+    Then eps is walked down `schedule`.
 
     If the walk stalls at some eps <= accept_eps, that solution is returned with its eps
     recorded: its propellant exceeds the optimum by at most `Solution.optimality_gap_kg`.
-    Raises RuntimeError if no start converges (typically: the flight time is too short for
-    the thrust available) or the walk stalls earlier.
+    Raises RuntimeError if no start converges (when a solution was found with more thrust but
+    not with that of the problem, the message says how much: the flight is likely too short
+    for the engine) or if the walk in eps stalls earlier.
 
     `progress`, if given, is called with a dict after every shot (one integration of the
-    trajectory) and at the end of every root search: stage ("warm", "start" or "homotopy"),
-    attempt (random start number), eps, z (the unknowns of that shot), residual (largest
+    trajectory) and at the end of every root search: stage ("warm", "primer", "thrust", "start"
+    or "homotopy"), attempt (start number), thrust_scale (multiple of the thrust in that shot), eps, z (the unknowns of that shot), residual (largest
     component), residuals (all eight: final position, final velocity, lam_m(T), |z| - 1, in
     canonical units), shots (count so far), step_done and, when step_done, ok. It only observes.
     """
@@ -339,18 +385,20 @@ def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHED
     x0, xf, T, thrust, c = problem.canonical()
     args = (x0, xf, T, thrust, c)
     history, evaluations = [], 0
-    where = {"stage": "warm", "attempt": 0, "shots": 0}
+    where = {"stage": "warm", "attempt": 0, "shots": 0, "thrust_scale": 1.0}
 
     def watch(zz, e, res):
         where["shots"] += 1
         progress(dict(where, eps=e, z=np.array(zz, dtype=float), residual=float(np.max(np.abs(res))),
                       residuals=[float(v) for v in res], step_done=False))
 
-    def search(z0, e):
-        out = _solve_eps(z0, e, args, tol, watch if progress else None)
+    def search(z0, e, scale=1.0):
+        where["thrust_scale"] = scale
+        scaled = (x0, xf, T, thrust * scale, c)
+        out = _solve_eps(z0, e, scaled, tol, watch if progress else None)
         if progress:
             progress(dict(where, eps=e, z=np.array(out[0], dtype=float), residual=out[1],
-                          residuals=[float(v) for v in _residual(out[0], e, *args)], step_done=True, ok=out[3]))
+                          residuals=[float(v) for v in _residual(out[0], e, *scaled)], step_done=True, ok=out[3]))
         return out
 
     def finish(z, eps, err, warm=False):
@@ -364,31 +412,91 @@ def solve(problem, guess=None, seed=0, attempts=20, tol=1e-9, schedule=EPS_SCHED
             history.append((0.0, err, nfev))
             return finish(z, 0.0, err, warm=True)
 
+    # Starts for the energy problem, cheapest first: the one built on Lambert's solution; a few random ones;
+    # Lambert's again with more thrust, where the transfer is easier, bringing the thrust back down with
+    # each solution as the start of the next; and the rest of the random ones.
     rng = np.random.default_rng(seed)
-    z = None
-    for attempt in range(attempts):
-        where.update(stage="start", attempt=attempt + 1)
-        trial = rng.normal(size=8)
-        trial[7] = abs(trial[7])
-        trial /= np.linalg.norm(trial)
-        cand, err, nfev, ok = search(trial, schedule[0])
+    z, short = None, None
+    drawn = [0]
+
+    def lambert_start(scale, number):
+        where.update(stage="primer", attempt=number)
+        try:
+            trial = primer_start(problem, scale)
+        except (ValueError, ArithmeticError):
+            return None
+        return first(trial, scale)
+
+    def first(trial, scale=1.0):
+        nonlocal evaluations
+        cand, err, nfev, ok = search(trial, schedule[0], scale)
         evaluations += nfev
         if ok:
-            z = cand
             history.append((schedule[0], err, nfev))
-            break
+            return cand
+        return None
+
+    def random_starts(count):
+        for _ in range(count):
+            drawn[0] += 1
+            where.update(stage="start", attempt=drawn[0])
+            trial = rng.normal(size=8)
+            trial[7] = abs(trial[7])
+            trial /= np.linalg.norm(trial)
+            cand = first(trial)
+            if cand is not None:
+                return cand
+        return None
+
+    def lower_thrust(z, scale):
+        """Walk the thrust down from `scale` times that of the problem. Returns (z, scale reached)."""
+        where["stage"] = "thrust"
+        ratio = 2.0
+        while scale > 1.0 and ratio > 1.03:
+            lower = max(1.0, scale / ratio)
+            cand = first(z, lower)
+            if cand is not None:
+                z, scale = cand, lower
+                ratio = min(2.0, ratio * ratio)
+            else:
+                ratio = math.sqrt(ratio)
+        return z, scale
+
+    z = lambert_start(1.0, 1)
     if z is None:
-        raise RuntimeError("no random start converged for the energy problem")
+        z = random_starts(min(attempts, FIRST_RANDOM))
+    if z is None:
+        for number, scale in enumerate(scales[1:], start=2):
+            cand = lambert_start(scale, number)
+            if cand is not None:
+                cand, reached = lower_thrust(cand, scale)
+                if reached == 1.0:
+                    z = cand
+                else:
+                    short = reached
+                break
+    if z is None:
+        z = random_starts(attempts - drawn[0])
+    if z is None:
+        if short is not None:
+            raise RuntimeError("no solution below %.4g N of thrust for this flight; the problem has %.4g N"
+                               % (problem.f_max_n * short, problem.f_max_n))
+        raise RuntimeError("no start converged for the energy problem")
 
     eps = schedule[0]
     where["stage"] = "homotopy"
+    before = None  # (z, eps) of the previous solution, to extrapolate the next start along the path
     for target in schedule[1:]:
         while eps > target:
             step = eps - target
             for _ in range(5):
-                cand, err, nfev, ok = search(z, eps - step)
+                start_z = z
+                if before is not None:
+                    start_z = z + (z - before[0]) * (step / (before[1] - eps))
+                cand, err, nfev, ok = search(start_z, eps - step)
                 evaluations += nfev
                 if ok:
+                    before = (z, eps)
                     z, eps = cand, eps - step
                     history.append((eps, err, nfev))
                     break

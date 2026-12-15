@@ -1,6 +1,7 @@
 /*
  * Theme of the JANO interface: dark (default) or light. Loaded in <head>, so the choice is applied before the page paints.
- * The choice is kept in localStorage under 'jano.tema'. The button with id "tema", if the page has one, switches it.
+ * The choice is kept in localStorage under 'jano.tema'. The button with id "tema", if the page has one, switches it
+ * and announces the change with the event 'jano:tema' on window.
  */
 (function () {
   'use strict';
@@ -17,6 +18,7 @@
       apply(next);
       try { localStorage.setItem(KEY, next); } catch (e) { /* private mode: the choice lasts until the page closes */ }
       label();
+      window.dispatchEvent(new Event('jano:tema'));  // what is drawn in script (the orbit view) follows
     });
     label();
   });

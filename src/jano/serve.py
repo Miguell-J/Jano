@@ -95,10 +95,12 @@ def shot(problem, info, points=64):
     from .indirect import MID, OFF, _switching, flow
 
     out = {k: info[k] for k in ("stage", "attempt", "eps", "shots", "step_done")}
+    out["thrust_scale"] = scale = float(info.get("thrust_scale", 1.0))  # the shot may be of a problem with more thrust
     out["ok"] = bool(info.get("ok", False))
     out["residual"] = float(info["residual"])
     z, res = info["z"], info["residuals"]
     x0, xf, T, thrust, c = problem.canonical()
+    thrust *= scale
     if z[7] <= 1e-9 or res[0] == 1e3:
         return out  # outside the domain of the shooting function; nothing to draw
     out.update(miss_km=sum(v * v for v in res[:3]) ** 0.5 * problem.du_km,

@@ -41,7 +41,7 @@ def test_progress_only_observes():
     plain = solve(problem)
     assert watched.propellant_kg == plain.propellant_kg
     assert seen[-1]["step_done"] and seen[-1]["ok"] and seen[-1]["eps"] == 0.0
-    assert {s["stage"] for s in seen} == {"start", "homotopy"}
+    assert {s["stage"] for s in seen} == {"primer", "homotopy"} and {s["thrust_scale"] for s in seen} == {1.0}
     assert seen[-1]["shots"] == sum(1 for s in seen if not s["step_done"])
     # The last shot, as the interface draws it: an arc that ends on the target.
     last = shot(problem, seen[-1])
