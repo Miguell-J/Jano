@@ -40,10 +40,10 @@
   </header>
   <div class="app-main">
 <main class="g" style="display: flex; flex-direction: column">
-  <div class="ph" style="padding-top: 6px; padding-bottom: 6px">
-    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+  <div class="ph" style="padding-top: 8px; padding-bottom: 8px">
+    <div style="display: flex; flex-direction: column; gap: 2px; max-width: 110ch">
       <h1 class="pt">Comparação de métodos</h1>
-      <span class="lab">Terra para Marte, partida em {{dep}}, entrada em órbita a 300 km, veículo de 1.000 kg com 200 kg de massa seca e 450 s</span>
+      <span class="lab">{{problem}}</span>
     </div>
     <span class="tag">mesmo problema em todas as linhas</span>
   </div>
@@ -53,89 +53,129 @@
         <thead>
           <tr>
             <th scope="col" style="width: 19%">Método</th>
-            <th scope="col" style="width: 13%">Situação</th>
+            <th scope="col" style="width: 15%">Situação</th>
             <th scope="col" style="width: 10%; text-align: right">Δv total</th>
-            <th scope="col" style="width: 11%; text-align: right">Propelente</th>
-            <th scope="col" style="width: 9%; text-align: right">Duração</th>
-            <th scope="col" style="width: 11%; text-align: right">Erro de chegada</th>
+            <th scope="col" style="width: 10%; text-align: right">Propelente</th>
+            <th scope="col" style="width: 8%; text-align: right">Duração</th>
+            <th scope="col" style="width: 10%; text-align: right">Erro de chegada</th>
             <th scope="col" style="width: 9%; text-align: right">Restrições violadas</th>
-            <th scope="col" style="width: 9%; text-align: right">Tempo de cálculo</th>
+            <th scope="col" style="width: 10%; text-align: right">Tempo de cálculo</th>
             <th scope="col" style="width: 9%">Robustez</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row" style="font-weight: 600">Hohmann coplanar circular</th>
-            <td style="color: #A89880">fórmula fechada</td>
+            <td style="color: #A89880">fórmula fechada, empuxo sem limite</td>
             <td class="n" style="text-align: right">{{hDv}} km/s</td>
             <td class="n" style="text-align: right">{{hFuel}} kg</td>
             <td class="n" style="text-align: right">{{hTof}} d</td>
-            <td><br></td>
-            <td><br></td>
-            <td><br></td>
-            <td><br></td>
+            <td></td><td></td><td></td><td></td>
           </tr>
           <tr>
-            <th scope="row" style="font-weight: 600; background: rgba(232,135,43,.14)">Lambert, 2 impulsos</th>
-            <td style="background: rgba(232,135,43,.14); color: #F2A455">calculado agora</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lDv}} km/s</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lFuel}} kg</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lTof}} d</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lClose}} km</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{lViol}}</td>
-            <td class="n" style="text-align: right; background: rgba(232,135,43,.14)">{{ms}} ms</td>
-            <td style="background: rgba(232,135,43,.14); color: #A89880">sem ensaio</td>
+            <th scope="row" style="font-weight: 600">Lambert, 2 impulsos</th>
+            <td style="color: #A89880">calculado agora, empuxo sem limite</td>
+            <td class="n" style="text-align: right">{{lDv}} km/s</td>
+            <td class="n" style="text-align: right">{{lFuel}} kg</td>
+            <td class="n" style="text-align: right">{{lTof}} d</td>
+            <td class="n" style="text-align: right">{{lClose}} km</td>
+            <td class="n" style="text-align: right">0</td>
+            <td class="n" style="text-align: right">{{ms}} ms</td>
+            <td style="color: #A89880">sem ensaio</td>
+          </tr>
+          <tr data-bind-style="{{pBg}}">
+            <th scope="row" data-bind-style="{{pName}}">Pontryagin, empuxo contínuo</th>
+            <td data-bind-style="{{pSitStyle}}">{{pSit}}</td>
+            <td class="n" style="text-align: right">{{pDv}}</td>
+            <td class="n" style="text-align: right">{{pFuel}}</td>
+            <td class="n" style="text-align: right">{{pTof}}</td>
+            <td class="n" style="text-align: right">{{pErr}}</td>
+            <td class="n" style="text-align: right">{{pViol}}</td>
+            <td class="n" style="text-align: right">{{pTime}}</td>
+            <td style="color: #A89880">{{pRob}}</td>
           </tr>
           <tr>
             <th scope="row" style="font-weight: 400; color: #A89880">Otimização direta</th>
             <td style="color: #A89880">etapa 3 do roteiro</td>
             <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
-          </tr>
-          <tr>
-            <th scope="row" style="font-weight: 400; color: #A89880">Pontryagin</th>
-            <td style="color: #A89880">etapa 3 do roteiro</td>
-            <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
             <th scope="row" style="font-weight: 400; color: #A89880">HJB de dimensão reduzida</th>
             <td style="color: #A89880">etapa 4 do roteiro</td>
             <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
             <th scope="row" style="font-weight: 400; color: #A89880">Função valor neural</th>
             <td style="color: #A89880">etapa 5 do roteiro</td>
             <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
             <th scope="row" style="font-weight: 400; color: #A89880">Aprendizado por reforço</th>
             <td style="color: #A89880">etapa 5 do roteiro</td>
             <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
           <tr>
             <th scope="row" style="font-weight: 400; color: #A89880">MPC</th>
             <td style="color: #A89880">etapa 5 do roteiro</td>
             <td style="text-align: right; color: #A89880">sem resultado</td>
-            <td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="lab" style="margin: 0; max-width: 120ch">O Hohmann usa órbitas circulares e coplanares com os semieixos reais. O Lambert usa as posições reais dos planetas na partida e na chegada, e o erro de chegada é a distância entre a trajetória integrada e o planeta no fim do voo. Só essas duas linhas têm números porque são as únicas que esta demonstração calcula.</p>
+    <p class="lab" style="margin: 0; max-width: 120ch">Hohmann e Lambert aplicam o impulso de uma vez, como se o empuxo não tivesse limite; o Hohmann ainda supõe órbitas circulares no mesmo plano. O Pontryagin respeita o empuxo máximo do veículo. Nesta duração isso custa mais propelente; em voos mais longos a relação se inverte, como mostra a tabela de baixo. O erro de chegada do Lambert é a distância entre a trajetória integrada no navegador e o planeta; o do Pontryagin vem de voar o comando de empuxo no propagador de <span class="n">dynamics.py</span>, que não usa os coestados.</p>
+    <j-if data-test="noSweep"><p class="lab" style="margin: 0">Sem resultados do Pontryagin. Para gerá-los: <span class="n">python -m jano.export</span>.</p></j-if>
   </div>
 </main>
+
+<j-if data-test="hasSweep">
+<section class="g" aria-labelledby="h-sweep" style="display: flex; flex-direction: column">
+  <div class="ph">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+      <h2 id="h-sweep" class="pt">Propelente contra duração</h2>
+      <span class="lab">mesma partida, vários tempos de voo; a linha em destaque é a da tabela acima</span>
+    </div>
+    <span class="lab">{{sweepNote}}</span>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="overflow-x: auto; border-radius: 4px; background: rgba(8,6,4,.5); border: 1px solid rgba(232,220,200,.10)">
+      <div class="gt" role="table" aria-label="Propelente contra duração do voo">
+        <div class="gr gh" role="row">
+          <span role="columnheader">Duração</span><span role="columnheader">Chegada</span>
+          <span role="columnheader" class="r">Lambert, Δv</span><span role="columnheader" class="r">Lambert, propelente</span>
+          <span role="columnheader" class="r">Pontryagin, Δv</span><span role="columnheader" class="r">Pontryagin, propelente</span>
+          <span role="columnheader" class="r">Pontryagin menos Lambert</span><span role="columnheader" class="r">Empuxo ligado, arcos</span>
+          <span role="columnheader" class="r">Erro terminal</span><span role="columnheader">Otimalidade</span>
+        </div>
+        <j-for data-list="rows" data-as="w">
+        <div class="gr" role="row" data-bind-style="{{w.bg}}">
+          <span role="cell" class="n" style="font-weight: 600">{{w.d}}</span><span role="cell">{{w.arr}}</span>
+          <span role="cell" class="n r">{{w.dvL}}</span><span role="cell" class="n r">{{w.fL}}</span>
+          <span role="cell" class="n r">{{w.dvP}}</span><span role="cell" class="n r">{{w.fP}}</span>
+          <span role="cell" class="n r">{{w.extra}}</span><span role="cell" class="n r">{{w.burn}}</span>
+          <span role="cell" class="n r">{{w.err}}</span><span role="cell" style="color: #A89880">{{w.gap}}</span>
+        </div>
+        </j-for>
+      </div>
+    </div>
+    <p class="lab" style="margin: 0; max-width: 120ch">Com mais tempo de voo o Pontryagin gasta menos, cada vez mais devagar: a curva achata depois de uns 340 dias. Na primeira linha o empuxo fica ligado quase o voo inteiro, sinal de que o tempo mínimo está pouco abaixo dela. O Lambert de 2 impulsos piora nos voos longos porque é obrigado a gastar todo o tempo num arco só; o controle ótimo espera e empurra em três arcos, e passa a gastar menos. "Otimalidade" diz se a solução é o bang-bang exato ou a última etapa da homotopia, com a folga máxima de propelente em relação ao ótimo.</p>
+  </div>
+</section>
+</j-if>
   </div>
   <footer class="g lab app-status">
     <span class="sb">Efemérides: elementos keplerianos do JPL, 1800 a 2050</span>
     <span class="sb">GM e raios: JPL DE440 e SSD</span>
-    <span class="sb">Números calculados no navegador</span>
+    <span class="sb">Hohmann e Lambert calculados no navegador</span>
+    <span class="sb">Pontryagin calculado em Python e conferido no propagador de dynamics.py</span>
   </footer>
 </div>
 <script src="js/view.js"></script>
+<script src="data/pontryagin.js"></script>
 <script src="js/jano-core.js"></script>
 <script src="js/comparacao.js"></script>
 </body>

@@ -124,6 +124,28 @@ class JanoCore extends View {
       rmin: Math.min.apply(null, rec.map((q) => q.r)), rmax: Math.max.apply(null, rec.map((q) => q.r)), tb1: (1000 - m1) * ce * 1000 / veh.F, tb2: (m1 - mT) * ce * 1000 / veh.F };
     return this._m;
   }
+  // Results written by `python -m jano.export` (ui/data/pontryagin.js), for one origin and destination, by flight time.
+  results(o, d) {
+    const ids = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'], doc = root.JANO_RESULTS;
+    if (!doc || !doc.results) return [];
+    return doc.results.filter((r) => r.method === 'pontryagin' && r.problem.origin === ids[o] && r.problem.target === ids[d]).sort((a, b) => a.problem.tof_s - b.problem.tof_s);
+  }
+  // A result in the units and shape of mission(): km, km/s, with planet distances at each sample.
+  flown(R) {
+    if (R._flown) return R._flown;
+    const ids = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'], P = R.problem, S = R.samples;
+    const o = ids.indexOf(P.origin), d = ids.indexOf(P.target), rec = [];
+    for (let i = 0; i < S.t_s.length; i++) {
+      const s = S.r_m[i].map((x) => x / 1000).concat(S.v_m_s[i].map((x) => x / 1000)), t = S.t_s[i], jd = P.epoch_jd + t / 86400;
+      const pd = this.pos(d, jd), po = this.pos(o, jd), un = Math.hypot(S.u_n[i][0], S.u_n[i][1], S.u_n[i][2]);
+      rec.push({ t: t, s: s, r: Math.hypot(s[0], s[1], s[2]), dd: Math.hypot(s[0] - pd[0], s[1] - pd[1], s[2] - pd[2]), od: Math.hypot(s[0] - po[0], s[1] - po[1], s[2] - po[2]),
+        rd: Math.hypot(pd[0], pd[1], pd[2]), ro: Math.hypot(po[0], po[1], po[2]), m: S.m_kg[i], u: un / P.f_max_n, ud: un > 0 ? S.u_n[i].map((x) => x / un) : [0, 0, 0], rho: S.switching[i] });
+    }
+    const last = rec[rec.length - 1];
+    R._flown = { rec: rec, o: o, d: d, jd: P.epoch_jd, tof: P.tof_s / 86400, P: P, K: R.metrics, fuel: R.metrics.fuel_kg, mT: R.metrics.final_mass_kg, dv: R.metrics.delta_v_m_s / 1000,
+      r1: rec[0].s.slice(0, 3), r2: last.s.slice(0, 3), rmin: Math.min.apply(null, rec.map((q) => q.r)), rmax: Math.max.apply(null, rec.map((q) => q.r)) };
+    return R._flown;
+  }
   jdOf(iso) { const p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000 + 2440587.5; }
   isoOf(jd) { return new Date((jd - 2440587.5) * 86400000).toISOString().slice(0, 10); }
   dateOf(jd) { const p = this.isoOf(jd).split('-'); return +p[2] + ' ' + ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+p[1] - 1] + ' ' + p[0]; }

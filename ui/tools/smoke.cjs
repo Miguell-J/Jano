@@ -14,6 +14,8 @@ function check(name, ok, detail) {
 }
 
 const core = new JanoCore();
+const fs = require('fs'), dataFile = path.join(__dirname, '..', 'data', 'pontryagin.js');
+if (fs.existsSync(dataFile)) require(dataFile);
 
 // Ephemeris against a JPL Horizons vector retrieved on 2026-12-15:
 // Mars barycenter, heliocentric, ecliptic J2000, 2027-01-01 00:00 TDB, km.
@@ -54,6 +56,20 @@ const v = new Validacao();
 check('Validação: orbit closes at a 10 s step', v.renderVals().closeOk === true);
 v.setState({ h: 60 });
 check('Validação: orbit fails to close at a 60 s step', v.renderVals().closeBad === true);
+
+// Results written by `python -m jano.export`, if present.
+const res = core.results(2, 3);
+if (res.length) {
+  const view = new Transferencia();
+  view.renderVals().pickPmp();
+  const p = view.renderVals();
+  check('Pontryagin results load and render', p.isPmp === true && p.rhoPath.length > 100 && p.thrBand.length > 10, res.length + ' flight times, showing ' + p.tofLabel + ' d, ' + p.fuelKg + ' kg');
+  const F = core.flown(res[0]), last = F.rec[F.rec.length - 1];
+  check('Pontryagin arc ends at the destination of this ephemeris', last.dd < 1, last.dd.toFixed(4) + ' km');
+  check('Every result reports its independent terminal error', res.every((r) => r.metrics.terminal_error_m < 1000), 'largest ' + Math.max.apply(null, res.map((r) => r.metrics.terminal_error_m)).toFixed(1) + ' m');
+  view.renderVals().setD({ target: { value: '4' } });
+  check('Leaving the solved pair returns to Lambert', view.renderVals().isLam === true);
+} else console.log('skip Pontryagin checks: ui/data/pontryagin.js has no Earth-Mars results');
 
 if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');

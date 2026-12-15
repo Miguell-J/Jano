@@ -3,7 +3,7 @@
  *
  * Template syntax, in plain HTML:
  *   {{path}}                       in text nodes
- *   data-bind-<attr>="a {{path}}"  sets <attr> from the template string
+ *   data-bind-<attr>="a {{path}}"  sets <attr> from the template string (disabled: "true" or "false")
  *   data-on-<event>="path"         calls the function at `path` with the event
  *   <j-if data-test="path">        shown only when the value is truthy
  *   <j-for data-list="path" data-as="item">  repeats its children per item
@@ -82,7 +82,9 @@
             var next = fill(tpl, scope);
             if (next === last) return;
             last = next;
-            if (name === 'value') node.value = next; else node.setAttribute(name, next);
+            if (name === 'value') node.value = next;
+            else if (name === 'disabled') node.disabled = next === 'true';
+            else node.setAttribute(name, next);
           });
         } else if (attr.name.indexOf('data-on-') === 0) {
           var path = attr.value;

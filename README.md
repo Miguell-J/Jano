@@ -20,8 +20,17 @@ pytest
 
 Mathematical formulation: [docs/model.tex](docs/model.tex).
 
+## Fuel-optimal transfers
+`jano.indirect` solves the fixed-time, minimum-propellant rendezvous of `docs/model.tex` by Pontryagin's principle: single shooting on the costates, with a homotopy from the energy-optimal to the bang-bang fuel-optimal control. Gravity is the Sun's only, for now. `jano.ephemeris` holds the JPL planetary data and `jano.transfer` builds planet-to-planet problems and replays a solution's thrust command through `jano.dynamics` as an independent check.
+
+```sh
+python -m jano.export --origin earth --target mars --departure 2028-11-23 --tof 305 340
+```
+
+solves those flight times and writes `ui/data/pontryagin.js`, which the interface reads. Add `--horizons` to take the planet states from JPL Horizons.
+
 ## Interface prototype
-A browser interface lives in [ui/](ui/): pick an origin and a destination among the eight planets, a departure date and a flight time, and inspect the two-impulse Lambert reference transfer over time. It runs entirely in the browser, with planetary data from NASA/JPL (approximate Keplerian elements, DE440 GM values, mean radii). It does not call the Python package yet; the methods of roadmap steps 3 to 5 appear as unavailable.
+A browser interface lives in [ui/](ui/): pick an origin and a destination among the eight planets, a departure date and a flight time, and inspect the two-impulse Lambert reference transfer over time. Planetary data come from NASA/JPL (approximate Keplerian elements, DE440 GM values, mean radii). For Earth to Mars it also shows the fuel-optimal continuous-thrust transfers computed by this package; the other methods of the roadmap appear as unavailable.
 
 Open `ui/index.html` in a browser, or serve the folder:
 ```sh

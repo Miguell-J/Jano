@@ -2,7 +2,7 @@
 
 Esta é a especificação da interface em `ui/`. Ela descreve o que cada tela faz, de onde vêm os dados, como o visual é construído e o que falta para ligar a interface ao código Python do JANO.
 
-A interface hoje é uma demonstração que roda só no navegador. Ela não chama o pacote `jano`; os cálculos de referência estão em `ui/js/jano-core.js`.
+A interface roda só no navegador. A referência de dois impulsos é calculada em `ui/js/jano-core.js`. Os resultados do método de Pontryagin são calculados pelo pacote `jano` e lidos de um arquivo; a seção 8 descreve essa ligação.
 
 ## 1. Objetivo
 
@@ -52,6 +52,16 @@ Estados:
 | Propelente insuficiente | massa final menor que a massa seca | valor e nota em coral, "faltam X kg" |
 | Efemérides extrapoladas | chegada depois de 2050 | quadrado coral, ano de chegada |
 | Método indisponível | etapas 3 a 5 do roteiro | botão desabilitado com a etapa |
+| Pontryagin sem resultado | não há resultado para o par de planetas escolhido | botão desabilitado, "sem resultado" |
+
+**Modo Pontryagin.** O botão "Pontryagin, empuxo contínuo" fica ativo quando `ui/data/pontryagin.js` tem resultados para a origem e o destino escolhidos (hoje, Terra para Marte). Ao ativá-lo:
+
+- O problema passa a ser o do resultado: encontro heliocêntrico, veículo elétrico do arquivo, data de partida do arquivo.
+- O controle de duração escolhe entre os tempos de voo resolvidos.
+- O mapa marca em laranja os arcos com empuxo ligado e mostra a direção do empuxo na nave.
+- A linha do tempo troca os impulsos pela função de comutação, com faixas onde o empuxo está ligado. A curva é comprimida por tangente hiperbólica para caber; sinal e cruzamentos de zero são exatos.
+- O painel Instante mostra empuxo, função de comutação, erro terminal no propagador independente, desvio do Hamiltoniano e folga de otimalidade.
+- Mudar origem, destino ou data volta para o Lambert.
 
 ### 3.2 Validação (`ui/validacao.html`)
 
@@ -61,9 +71,11 @@ Estados:
 
 ### 3.3 Comparação (`ui/comparacao.html`)
 
-Uma linha por método, todas sobre o mesmo problema (Terra para Marte na melhor janela). Colunas: Δv total, propelente, duração, erro de chegada, restrições violadas, tempo de cálculo, robustez. São os critérios de `docs/model.tex`, seção "Validation and limitations".
+Uma linha por método, todas sobre o mesmo problema: Terra para Marte, encontro heliocêntrico, com o veículo e a data do arquivo de resultados. Colunas: Δv total, propelente, duração, erro de chegada, restrições violadas, tempo de cálculo, robustez. São os critérios de `docs/model.tex`, seção "Validation and limitations".
 
-Hoje só duas linhas têm números: Hohmann coplanar circular (fórmula fechada) e Lambert de dois impulsos.
+Três linhas têm números: Hohmann coplanar circular (fórmula fechada), Lambert de dois impulsos (calculado no navegador) e Pontryagin (calculado em Python). As duas primeiras supõem empuxo sem limite.
+
+Abaixo, a tabela "Propelente contra duração" põe Lambert e Pontryagin lado a lado para cada tempo de voo resolvido. É a resposta à pergunta "combustível ou tempo": o problema minimiza só combustível com o tempo fixo, e o tempo é varrido por fora. Em voos curtos o empuxo limitado custa mais; a partir de uns 340 dias o controle ótimo gasta menos que o Lambert de dois impulsos, que é obrigado a usar o tempo todo num arco só.
 
 ## 4. Dados
 
@@ -167,6 +179,7 @@ ui/
   js/transferencia.js   tela Transferência
   js/validacao.js       tela Validação
   js/comparacao.js      tela Comparação
+  data/pontryagin.js    resultados do pacote jano, gerado por python -m jano.export
   tools/smoke.cjs       checagens sem navegador
   tools/check-horizons.cjs  comparação com o Horizons
 ```
@@ -189,26 +202,59 @@ python -m http.server 8765 --directory ui
 
 As fontes vêm do Google Fonts; sem rede a página usa as fontes do sistema.
 
-## 8. Contrato para ligar ao JANO
+## 8. Ligação com o pacote `jano`
 
-Quando os métodos do pacote `jano` existirem, cada um deve entregar à interface um resultado com esta forma. É uma proposta; nada no Python a implementa ainda.
+A interface não chama o Python enquanto roda. O Python resolve, grava um arquivo, e as páginas leem esse arquivo:
+
+```sh
+python -m jano.export --origin earth --target mars --departure 2028-11-23 --tof 305 280 260 320 340
+```
+
+O comando escreve `ui/data/pontryagin.js`, um script que define a variável global `JANO_RESULTS`. É um script, e não JSON puro, para as páginas funcionarem abertas direto do disco. Com `--horizons` os estados dos planetas vêm do JPL Horizons em vez dos elementos embarcados.
+
+Cada resultado tem esta forma, em unidades SI como em `docs/model.tex`:
 
 ```json
 {
   "method": "pontryagin",
   "problem": { "origin": "earth", "target": "mars", "epoch_jd": 2462098.5, "tof_s": 26352000,
-               "m0_kg": 1000, "m_dry_kg": 200, "isp_s": 450, "f_max_n": 400 },
-  "samples": [ { "t_s": 0, "r_m": [0, 0, 0], "v_m_s": [0, 0, 0], "m_kg": 1000, "u_n": [0, 0, 0] } ],
-  "switching": [ { "t_s": 0, "value": 0 } ],
-  "metrics": { "fuel_kg": 0, "terminal_error_m": 0, "constraint_violations": 0, "runtime_s": 0 }
+               "m0_kg": 1000, "m_dry_kg": 200, "isp_s": 3000, "f_max_n": 0.5 },
+  "samples": { "t_s": [], "r_m": [[0, 0, 0]], "v_m_s": [[0, 0, 0]], "m_kg": [], "u_n": [[0, 0, 0]], "switching": [] },
+  "switch_times_s": [],
+  "metrics": { "fuel_kg": 0, "delta_v_m_s": 0, "burn_time_s": 0, "thrust_arcs": 0, "terminal_error_m": 0,
+               "constraint_violations": 0, "runtime_s": 0, "warm_start": false,
+               "homotopy_eps": 0, "optimality_gap_kg": 0, "hamiltonian_drift": 0 }
 }
 ```
 
-- `samples` alimenta o mapa, a linha do tempo e o painel Instante. Unidades SI, como em `docs/model.tex`.
-- `switching` é a função de comutação `|p| − b` do modelo. Com ela a linha do tempo ganha uma faixa a mais, com os cruzamentos de zero alinhados aos arcos de queima.
+- `samples` é colunar: todas as listas têm o mesmo comprimento. Num instante de comutação o tempo aparece duas vezes, uma de cada lado. Alimenta o mapa, a linha do tempo e o painel Instante.
+- `samples.switching` é a função de comutação. Negativa, empuxo ligado; positiva, desligado.
+- `metrics.terminal_error_m` vem de voar o comando de empuxo em `jano.dynamics.propagate`, que não usa os coestados. É a conferência independente.
+- `metrics.homotopy_eps` é zero quando a solução é o bang-bang exato. Se a homotopia parar um pouco antes, o valor fica registrado e `optimality_gap_kg` dá a folga máxima de propelente em relação ao ótimo.
 - `metrics` preenche uma linha da Comparação.
 
-Com empuxo finito, os losangos de impulso viram arcos de queima com duração real, e o painel Instante passa a mostrar `|u|` em vez de "Impulso".
+Os próximos métodos (otimização direta, HJB, redes) devem gravar no mesmo formato, mudando `method`.
+
+### O que o solver faz
+
+`src/jano/indirect.py` resolve o problema de `docs/model.tex` com tempo final fixo pelo princípio de Pontryagin, que é a HJB ao longo de uma trajetória: os coestados são o gradiente da função valor.
+
+- 14 equações diferenciais (7 estados e 7 coestados) e 8 incógnitas: os coestados iniciais e o multiplicador do custo, normalizados.
+- Homotopia do problema de energia mínima (controle suave) até o de combustível mínimo (bang-bang).
+- A integração para e recomeça em cada comutação, e em cada extremo da função de comutação confere se algum arco curto foi pulado.
+- Gravidade só do Sol. A nave parte com a posição e a velocidade do planeta de origem e chega com as do destino; escape e captura ficam fora.
+
+Medido em 15 dez 2026, Terra para Marte, partida em 23 nov 2028, 1.000 kg, 3.000 s, 0,5 N:
+
+| Duração | Propelente | Arcos de empuxo | Erro terminal | Observação |
+| ---: | ---: | ---: | ---: | --- |
+| 260 d | 358,0 kg | 2 | 17,6 m | empuxo ligado 94 % do voo |
+| 305 d | 217,0 kg | 2 | 1,6 m | partida a frio em 9 a 12 s, em Python |
+| 340 d | 204,2 kg | 3 | 1,2 m | |
+| 360 d | 203,3 kg | 3 | 14,2 m | homotopia parou em ε = 1,1×10⁻⁴; folga de até 0,014 kg; cerca de 60 s |
+| 440 d | 199,3 kg | 3 | 6,0 m | |
+
+Com 240 e 250 dias o solver não encontrou solução. Seis sementes aleatórias diferentes deram a mesma solução em 305 dias. Com os estados dos planetas vindos do Horizons em vez dos elementos embarcados, o caso de 305 dias dá 216,9 kg.
 
 ## 9. Acessibilidade e tela pequena
 
@@ -223,7 +269,10 @@ Com empuxo finito, os losangos de impulso viram arcos de queima com duração re
 - Só os oito planetas. Luas, asteroides e planetas anões dependem de SPICE (etapa 2).
 - Elementos aproximados, válidos de 1800 a 2050. Júpiter e Saturno têm erro de centenas de milhares de km.
 - O Horizons não é chamado pela página. A tabela de validação é estática.
-- A referência é impulsiva. O empuxo máximo só entra na estimativa de duração das queimas.
+- A referência de Lambert é impulsiva. O empuxo máximo só entra na estimativa de duração das queimas.
+- O modo Pontryagin só existe para os casos já resolvidos e gravados. A página não resolve nada novo; para outro par, data ou veículo é preciso rodar `python -m jano.export`.
+- O solver usa só a gravidade do Sol e ignora escape e captura nos planetas. Empuxo e impulso específico são constantes; num veículo solar-elétrico o empuxo cairia com a distância ao Sol.
+- O solver foi exercitado em Terra para Marte. Outros pares não foram testados.
 - Massa inicial fixa em 1.000 kg e altitude de estacionamento fixa em 300 km.
 - A interface não lê nem grava nada: recarregar a página volta ao problema inicial.
 
@@ -233,7 +282,7 @@ Com empuxo finito, os losangos de impulso viram arcos de queima com duração re
 | --- | --- |
 | 1. Validar propagação de Kepler | Validação passa a ler a saída do pytest em vez de recalcular |
 | 2. Efemérides do JPL e harmônicos | `jano-core.js` deixa de embarcar elementos; entram luas e asteroides; dois ensaios novos na Validação |
-| 3. Otimização direta e Pontryagin | dois métodos habilitados; faixa da função de comutação na linha do tempo |
+| 3. Otimização direta e Pontryagin | Pontryagin feito para Terra-Marte com gravidade do Sol; falta a otimização direta, a realimentação por Riccati e outros pares |
 | 4. HJB reduzido | um método habilitado; visualização da função valor |
 | 5. Valor neural, RL e MPC | três métodos habilitados; coluna Robustez preenchida com ensaios sob perturbação |
 
@@ -243,4 +292,6 @@ Com empuxo finito, os losangos de impulso viram arcos de queima com duração re
 node ui/tools/smoke.cjs
 ```
 
-Verifica, sem navegador e sem rede: a posição de Marte contra um vetor do Horizons, a transferência Terra-Marte, o fechamento do arco integrado, o sobrevoo, os 56 pares de planetas e a renderização das três telas.
+Verifica, sem navegador e sem rede: a posição de Marte contra um vetor do Horizons, a transferência Terra-Marte, o fechamento do arco integrado, o sobrevoo, os 56 pares de planetas, a renderização das três telas e, se houver arquivo de resultados, o modo Pontryagin.
+
+O solver tem testes próprios em `tests/test_indirect.py` e `tests/test_ephemeris.py`, que rodam com `pytest`: convergência, condições necessárias (controle bang-bang, Hamiltoniano constante, massa acima da seca) e chegada ao alvo no propagador independente.
